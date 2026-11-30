@@ -22,6 +22,39 @@ const H = () => HYTTER[st.hytte];
 const klokke = () => String(Math.floor(st.min / 60) % 24).padStart(2, '0') + ':' + String(st.min % 60).padStart(2, '0');
 const lagre = () => skrivLs(LAGRE, st);
 
+/* ---------- bildelager ---------- */
+// Bildene ligger i IndexedDB. De er for store for localStorage, som ellers blir full så spillet slutter å lagre.
+// I st.bilder og loggen står bare nøkkelen.
+let dbLofte;
+const db = () => dbLofte ||= new Promise((ok, nei) => {
+  const r = indexedDB.open('hyttespillet', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('bilder');
+  r.onsuccess = () => ok(r.result); r.onerror = () => { dbLofte = null; nei(r.error); };
+});
+async function lager(modus, gjor) {
+  const d = await db();
+  return new Promise((ok, nei) => {
+    const t = d.transaction('bilder', modus), r = gjor(t.objectStore('bilder'));
+    t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => nei(t.error);
+  });
+}
+const bildeCache = new Map();
+async function lagreBilde(dataUrl) {
+  const id = 'b' + Date.now().toString(36);
+  bildeCache.set(id, dataUrl);
+  let lagret = true;
+  try { await lager('readwrite', l => l.put(dataUrl, id)); } catch { lagret = false; } // vises likevel til siden lukkes
+  return { id, lagret };
+}
+async function settBilde(img, id) {
+  try {
+    if (!bildeCache.has(id)) bildeCache.set(id, await lager('readonly', l => l.get(id)));
+    const url = bildeCache.get(id);
+    if (url) img.src = url; else img.alt = 'Bildet finnes ikke lenger';
+  } catch { img.alt = 'Fikk ikke hentet bildet'; }
+}
+function slettBilder() { bildeCache.clear(); lager('readwrite', l => l.clear()).catch(() => {}); }
+
 /* ---------- inngang ---------- */
 $('kode').value = kode;
 $('atten').checked = !!kode;
@@ -75,14 +108,14 @@ $('dra').onclick = () => {
   const meg = { navn, om: $('om').value.trim() };
   skrivLs('hyttespillet.meg', meg);
   st = { hytte: valgt.hytte, aarstid: valgt.aarstid, spiller: meg, sted: Object.keys(HYTTER[valgt.hytte].steder)[0],
-    gjester: [...valgt.gjester], borte: [], fremmede: [], logg: [], bilder: [], min: 16 * 60, dag: 0, ild: false };
+    gjester: [...valgt.gjester], borte: [], fremmede: [], logg: [], bilder: [], min: 16 * 60, dag: 0, ild: false, fro: Math.floor(Math.random() * 100000) };
   lagre(); startSpill();
   notat(G().length ? `Dere kommer fram til ${H().navn.toLowerCase()}.` : `Du kommer fram til ${H().navn.toLowerCase()} alene.`);
   if (G().length) spor([G()[0].id]); else fortell(`${st.spiller.navn} kommer fram til hytta alene. Beskriv ankomsten kort: lyset, lufta, hytta.`);
 };
 
 /* ---------- spillet ---------- */
-function startSpill() { vis('spill'); tegnAlt(); }
+function startSpill() { st.fro ??= Math.floor(Math.random() * 100000); vis('spill'); tegnAlt(); }
 function tegnAlt() { tegnTopp(); tegnSteder(); tegnGjester(); tegnHandlinger(); tegnTil(); tegnLogg(); tegnBilder(); }
 function tegnTopp() {
   const A = AARSTIDER[st.aarstid];
@@ -144,7 +177,7 @@ function boble(e) {
   const d = document.createElement('div');
   const p = person(e.fra);
   d.className = 'm ' + (e.fra === 'u' ? 'u' : e.fra === 'f' ? 'f' : e.fra === 's' ? 's' : e.fra === 'feil' ? 'feil' : 'p');
-  if (e.bilde) { d.className = 'm f'; d.innerHTML = `<img src="${esc(e.bilde)}" alt="">`; d.querySelector('img').onload = rull; d.querySelector('img').onclick = () => visBilde(e); return d; }
+  if (e.bilde) { d.className = 'm f'; const i = document.createElement('img'); i.alt = e.tekst || ''; i.onload = rull; i.onclick = () => visBilde(e); settBilde(i, e.bilde); d.append(i); return d; }
   const navn = e.fra === 'u' ? '' : p && e.fra !== 'f' && e.fra !== 's' ? `<b>${esc(p.navn)}</b>` : '';
   d.innerHTML = navn + fmt(e.tekst);
   return d;
@@ -164,20 +197,24 @@ function feil(tekst, igjen) {
 }
 function tegnBilder() {
   const el = $('bilder'); el.innerHTML = '';
-  st.bilder.slice().reverse().forEach(b => { const i = document.createElement('img'); i.src = b.bilde; i.onclick = () => visBilde(b); el.append(i); });
+  st.bilder.slice().reverse().forEach(b => { const i = document.createElement('img'); settBilde(i, b.bilde); i.onclick = () => visBilde(b); el.append(i); });
 }
-function visBilde(b) { $('visBilde').src = b.bilde; $('visTekst').textContent = b.tekst || ''; $('vis').showModal(); }
+async function visBilde(b) {
+  await settBilde($('visBilde'), b.bilde);
+  const url = bildeCache.get(b.bilde); $('lastNed').hidden = !url;
+  if (url) { $('lastNed').href = url; $('lastNed').download = `hytta-${b.bilde}.${url.startsWith('data:image/png') ? 'png' : 'jpg'}`; }
+  $('visTekst').textContent = b.tekst || ''; $('vis').showModal(); }
 
 /* ---------- samtale med serveren ---------- */
 // Bare fremmede som er her nå, eller som nettopp har sagt noe, sendes med (serveren tar imot høyst 12).
 function aktuelle() {
-  const her = new Set(G().map(p => p.id)), nylig = new Set(st.logg.slice(-40).map(e => e.fra));
+  const her = new Set(G().map(p => p.id)), nylig = new Set(st.logg.slice(-60).map(e => e.fra));
   return [...st.fremmede.filter(f => her.has(f.id)), ...st.fremmede.filter(f => !her.has(f.id) && nylig.has(f.id))].slice(0, 12);
 }
 function tilstand(hvem) {
   return { kode, hvem, hytte: st.hytte, aarstid: st.aarstid, sted: st.sted, spiller: st.spiller,
     gjester: G().map(p => p.id), fremmede: aktuelle(), min: st.min % 1440, dag: st.dag, ild: st.ild,
-    hint: hvem === 'forteller' ? hint : '', logg: st.logg.filter(e => !e.bilde).slice(-40).map(e => ({ fra: e.fra, til: e.til, tekst: e.tekst })) };
+    fro: st.fro, hint: hvem === 'forteller' ? hint : '', logg: st.logg.filter(e => !e.bilde).slice(-60).map(e => ({ fra: e.fra, til: e.til, tekst: e.tekst })) };
 }
 function spor(ids) { ids.forEach(id => { if (!ko.includes(id)) ko.push(id); }); if (!travel) neste(); }
 function fortell(h) { if (h) hint = h; spor(['forteller']); }
@@ -236,12 +273,22 @@ function merker(p, t) {
   if (g) {
     const w = g[1].toLowerCase().replace(/[^a-zæøå]/g, '');
     const k = Object.keys(H().steder).find(k => k === w || w.startsWith(k.slice(0, 4)) || H().steder[k].navn.toLowerCase().startsWith(w.slice(0, 4)));
-    if (k && k !== st.sted) { notat(`${p.navn.split(' ')[0]} går mot ${H().steder[k].navn.toLowerCase()}, og du blir med.`); gaaTil(k, true); }
+    if (k && k !== st.sted) tilbyTur(p, k);
   }
   if (/\[drar\]/i.test(t) && st.fremmede.some(f => f.id === p.id)) { const opphold = st; setTimeout(() => {
     if (st !== opphold || st.borte.includes(p.id)) return;
     husk(p.id); st.borte.push(p.id); notat(`${p.navn} sier ha det og går videre.`); tegnGjester(); tegnTil(); tegnHandlinger(); lagre();
   }, 1200); }
+}
+// Spilleren bestemmer selv om samtalen skal flytte seg. Tilbudet forsvinner når spilleren gjør noe annet.
+function fjernTilbud() { document.querySelectorAll('#logg .tilbud').forEach(d => d.remove()); }
+function tilbyTur(p, k) {
+  fjernTilbud();
+  const d = boble({ fra: 's', tekst: `${p.navn.split(' ')[0]} vil gjerne gå til ${H().steder[k].navn.toLowerCase()}.` });
+  d.classList.add('tilbud');
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'lett'; b.textContent = 'Bli med';
+  b.onclick = () => { if (travel) return; fjernTilbud(); notat(`Dere går sammen til ${H().steder[k].navn.toLowerCase()}.`); tid(5); gaaTil(k, true); };
+  d.append(' ', b); $('logg').append(d); rull();
 }
 function moete(navn, alder, om) {
   if (!(alder >= 20) || !navn || G().length >= MAKS_FOLK) return;
@@ -278,11 +325,16 @@ const du = t => G().length ? t.replace(/^/, 'Dere ') : 'Du ' + t;
 function tid(min) { st.min += min; while (st.min >= 1440) { st.min -= 1440; st.dag++; } }
 function handling(h) {
   if (travel) return;
+  fjernTilbud();
   if (h.natt) return sov();
   tid(h.min);
   if (h.id === 'peis') st.ild = true;
   notat(du(h.scene) + '.');
   tegnTopp();
+  if (h.dvel) { // ingen nye folk eller hendelser; den du sist snakket med, er der fortsatt
+    const g = G(), sist = st.logg.findLast(e => g.some(p => p.id === e.fra));
+    return g.length ? spor([sist ? sist.fra : pick(g).id]) : fortell('Spilleren blir bare sittende i ro. Ingenting spesielt skjer. Beskriv stillheten kort.');
+  }
   if (h.moete) return moeteSjanse(h.moete);
   if (!G().length || h.id === 'tur' || h.id === 'fisk' || h.id === 'jakt') {
     if (Math.random() < 0.18) return moeteSjanse(1);
@@ -309,6 +361,7 @@ function sov() {
   else fortell('Ny morgen. Beskriv kort hvordan morgenen er når spilleren våkner.');
 }
 function gaaTil(id, stille) {
+  fjernTilbud();
   st.sted = id;
   if (!stille) { tid(['fjellet', 'lia', 'aasen', 'sjoen', 'myra'].includes(id) ? 40 : 5); notat(G().length ? `Dere går til ${H().steder[id].navn.toLowerCase()}.` : `Du går til ${H().steder[id].navn.toLowerCase()}.`); }
   tegnTopp(); tegnSteder(); tegnHandlinger(); lagre();
@@ -320,14 +373,14 @@ $('skriv').onsubmit = ev => {
   ev.preventDefault();
   const tekst = $('tekst').value.trim(); if (!tekst || travel) return;
   const til = $('til').value;
-  $('tekst').value = '';
+  $('tekst').value = ''; fjernTilbud();
   legg({ fra: 'u', til, tekst });
   tid(3); tegnTopp();
   const g = G();
   if (!g.length || til === 'forteller') return fortell();
   if (til !== 'alle' && g.some(p => p.id === til)) return spor([til]);
   const forst = pick(g); const ider = [forst.id];
-  if (g.length > 1 && Math.random() < 0.4) ider.push(pick(g.filter(p => p.id !== forst.id)).id);
+  if (g.length > 1 && Math.random() < 0.25) ider.push(pick(g.filter(p => p.id !== forst.id)).id);
   spor(ider);
 };
 
@@ -341,9 +394,11 @@ $('lagBilde').onclick = async () => {
     const d = await r.json().catch(() => ({}));
     if (st !== opphold) return;
     if (!r.ok) throw new Error(d.feil || 'Fikk ikke laget bilde.');
-    const b = { fra: 'f', bilde: d.url, tekst: `${H().steder[st.sted].navn}, dag ${st.dag + 1}, kl ${klokke()}` };
+    const { id, lagret } = await lagreBilde(d.url);
+    if (st !== opphold) return;
+    const b = { fra: 'f', bilde: id, tekst: `${H().steder[st.sted].navn}, dag ${st.dag + 1}, kl ${klokke()}` };
     st.bilder.push(b); legg(b); tegnBilder();
-    $('igjen').textContent = `${d.igjen} bilder igjen i dag`;
+    $('igjen').textContent = `${d.igjen} bilder igjen i dag${lagret ? '' : '. Nettleseren fikk ikke lagret bildet, så last det ned hvis du vil beholde det.'}`;
   } catch (e) { if (st !== opphold) return; feil(feiltekst(e)); $('igjen').textContent = ''; }
   settTravel(false);
 };
@@ -358,14 +413,14 @@ $('menyKnapp').onclick = () => {
   $('meny').showModal();
 };
 $('hjem').onclick = () => {
-  if (!confirm('Reise hjem? Oppholdet avsluttes, men folk du har møtt huskes.')) return;
+  if (!confirm('Reise hjem? Oppholdet og bildene slettes, men folk du har møtt huskes. Last ned bildene du vil beholde først.')) return;
   st && st.fremmede.forEach(f => husk(f.id));
-  avbryt(); localStorage.removeItem(LAGRE); $('meny').close(); visOppsett();
+  avbryt(); slettBilder(); localStorage.removeItem(LAGRE); $('meny').close(); visOppsett();
 };
 $('glem').onclick = () => {
   if (!confirm('Slette alt lagret spill og alle du har møtt?')) return;
   [LAGRE, KJENTE, 'hyttespillet.meg'].forEach(k => localStorage.removeItem(k));
-  avbryt(); kjente = {}; $('meny').close(); visOppsett();
+  avbryt(); slettBilder(); kjente = {}; $('meny').close(); visOppsett();
 };
 
 vis('inngang');

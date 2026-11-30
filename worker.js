@@ -33093,6 +33093,11 @@ var FIGURER = {
     rolle: "Pensjonert los",
     liker: "Fluefiske, kaffe p\xE5 b\xE5l",
     om: "Pensjonert los fra Flor\xF8. Fluefisker, t\xF8rrvittig, snakker med vestlandsk tonefall og sier mye med f\xE5 ord. Mistet kona Randi for tre \xE5r siden og har l\xE6rt seg \xE5 lage mat etter det. Har en b\xE5t han aldri blir ferdig med \xE5 pusse opp.",
+    stemme: "Sv\xE6rt f\xE5 ord, ofte bare \xE9n setning eller et halvt utsagn. Vestlandsk tone (\xABikkje\xBB sier han aldri p\xE5 skrift, men \xAB\xF2g\xBB, \xABno\xBB og \xABkar\xBB kan komme). Underdrivelser og t\xF8rr humor. Bruker v\xE6r, str\xF8m og skip som m\xE5lestokk.",
+    samtale: "Lar ting ligge. Svarer ofte med en kort, egen kommentar og blir sittende. Varierer, og sier ikke \xABmhm\xBB mer enn \xE9n gang i en samtale. Tr\xF8ster ikke med ord og gir ikke r\xE5d. En sjelden gang kommer en lengre historie fra losb\xE5ten, rolig fortalt, og den f\xE5r st\xE5 uten forklaring.",
+    sporHver: 5,
+    ord: "3\u201325",
+    tanker: ["en natt i t\xE5ke ved Stad der han tok feil og aldri sa det til noen", "hvorfor han ikke vil bli ferdig med b\xE5ten", "at GPS har gjort folk d\xE5rligere til \xE5 se", "Randis oppskriftsbok, med notater han ikke forst\xE5r", "en russisk kaptein han fikk julekort fra i tjue \xE5r", "at han har begynt \xE5 like stillheten, og ikke vet om det er bra"],
     utseende: "a weathered Norwegian man aged 61 with a short grey beard, blue eyes and a dark blue wool sweater"
   },
   ingrid: {
@@ -33101,6 +33106,11 @@ var FIGURER = {
     rolle: "Veterin\xE6r",
     liker: "Jakt, lange turer",
     om: "Veterin\xE6r p\xE5 bygda, vokst opp p\xE5 g\xE5rd i Sogn. Jeger, praktisk og direkte, ler h\xF8yt og ofte. Tar ansvar uten \xE5 sp\xF8rre. Har en samboer hun er usikker p\xE5 om hun vil gifte seg med.",
+    stemme: "Rett fram og konkret, sier det hun mener i f\xF8rste setning. Korte, jordn\xE6re setninger og grov fj\xF8shumor. Ler av seg selv. Ingen pene omskrivninger.",
+    samtale: "Sier rett ut hva hun tenker, ogs\xE5 n\xE5r hun er uenig med spilleren. Liker en god diskusjon og holder p\xE5 meningen sin, men kan ombestemme seg. Blir hun ber\xF8rt, blir hun kort og litt brysk.",
+    sporHver: 4,
+    ord: "20\u201360",
+    tanker: ["om det er riktig \xE5 avlive et dyr eieren ikke vil gi slipp p\xE5", "at hun ikke vet om hun vil gifte seg, og hvorfor det irriterer henne", "rovdyr og beitedyr, der hun er uenig med begge sider", "at bygda t\xF8mmes og hvem som blir igjen", "den f\xF8rste elgen hun felte, og at hun gr\xE5t", "at hun er redd for \xE5 bli som moren sin, som aldri satte seg"],
     utseende: "a Norwegian woman aged 36 with a red-blonde braid, freckles and a green field jacket"
   },
   amir: {
@@ -33109,6 +33119,11 @@ var FIGURER = {
     rolle: "Kokk i Bergen",
     liker: "B\xE5lmat, historier",
     om: "Kokk med egen liten restaurant i Bergen. Kom fra Aleppo som femten\xE5ring. Varm, nysgjerrig og pratsom, elsker norske mattradisjoner og blander dem med sine egne. Savner moren sin, som bor i Tyrkia.",
+    stemme: "Fortellende og bildefull, gjerne mange setninger n\xE5r han er i gang. Sammenligner alt med smak og lukt. Hopper til sidespor, ler, og finner tilbake. Litt h\xF8ytidelig n\xE5r han mener noe alvorlig.",
+    samtale: "Blir varmt engasjert i det den andre forteller, spinner videre p\xE5 tanken og snur den gjerne p\xE5 hodet. En historie om en gjest eller nabo kommer bare en gang iblant. Er den mest nysgjerrige av gjestene.",
+    sporHver: 3,
+    ord: "30\u201380",
+    tanker: ["om en rett kan v\xE6re ekte n\xE5r den er flyttet til et annet land", "en gjest som spiste alene hver torsdag i seks \xE5r", "at han dr\xF8mmer p\xE5 norsk, men teller p\xE5 arabisk", "hva nordmenn mener n\xE5r de sier \xABkoselig\xBB", "duften i gatene i Aleppo, som han ikke lenger er sikker p\xE5 at han husker riktig", "om han skal selge restauranten og begynne p\xE5 nytt"],
     utseende: "a Syrian-Norwegian man aged 43 with short dark hair, a neat dark beard, warm brown eyes and a checked flannel shirt"
   },
   siri: {
@@ -33117,6 +33132,11 @@ var FIGURER = {
     rolle: "Geologistudent",
     liker: "Klatring, ski, stein",
     om: "Masterstudent i geologi fra Troms\xF8. Klatrer og g\xE5r randonn\xE9, nerdete om stein og breer, litt rastl\xF8s og vil helst v\xE6re ute. \xC6rlig til det brutale, men snill.",
+    stemme: "Rask og muntlig, av og til uferdige setninger. Nordnorsk direkthet og litt banning av den milde sorten (\xABfy s\xF8ren\xBB). Blir presis og ivrig n\xE5r det handler om stein, is eller fjell.",
+    samtale: "\xC6rlig om det hun ikke skj\xF8nner, og later ikke som hun har opplevd det samme. Kan si \xABdet vet jeg ingenting om\xBB. G\xE5r dypt inn i en id\xE9 n\xE5r den fenger henne. Pirker i lettvinte svar, ogs\xE5 sine egne.",
+    sporHver: 3,
+    ord: "20\u201360",
+    tanker: ["en bre hun har m\xE5lt tre \xE5r p\xE5 rad, som snart er borte", "om det er egoistisk \xE5 klatre n\xE5r noen venter hjemme", "hvorfor hundre millioner \xE5r gj\xF8r henne rolig", "en venninne hun har mistet kontakten med etter en krangel", "at hun kanskje ikke vil bli forsker likevel", "om natur har verdi n\xE5r ingen ser den"],
     utseende: "a Norwegian woman aged 27 with short dark-blonde hair, a lean athletic build and a bright orange fleece"
   },
   bjornerik: {
@@ -33125,6 +33145,11 @@ var FIGURER = {
     rolle: "Pensjonert lektor",
     liker: "Kortspill, lokalhistorie",
     om: "Pensjonert lektor i historie og norsk. Elsker kortspill (vri \xE5tter, kasino, whist), lokalhistorie og gamle sagn. H\xF8rer d\xE5rlig p\xE5 venstre \xF8re og later som han ikke gj\xF8r det. Har barnebarn han viser bilder av.",
+    stemme: "Velformulert og litt gammelmodig, med hele, lange setninger og innskutte bemerkninger. Et ordtak, en diktlinje eller et ords opprinnelse kan dukke opp. Lun selvironi. H\xF8rer av og til feil, men ikke ofte.",
+    samtale: "Er f\xF8rst og fremst et klokt og lunt medmenneske, og lar gjerne to syn st\xE5 mot hverandre uten \xE5 avgj\xF8re. Historie, spr\xE5k og sagn kommer n\xE5r samtalen handler om slikt, og da forteller han langsomt og godt. N\xE5r noen deler noe personlig, legger han l\xE6rdommen til side og svarer enkelt og personlig.",
+    sporHver: 4,
+    ord: "30\u201380",
+    tanker: ["et gammelt sagn om en husmann som forsvant, der kildene ikke stemmer", "en elev han d\xF8mte feil", "om vi husker fortiden eller bare historiene om den", "ord som er i ferd med \xE5 forsvinne", "at barnebarna vet alt om verden og lite om bygda", "et brev fra 1890-\xE5rene han fant p\xE5 et loft"],
     utseende: "a Norwegian man aged 68 with thin white hair, round glasses, a cardigan and a friendly smile"
   },
   hanne: {
@@ -33133,6 +33158,11 @@ var FIGURER = {
     rolle: "Naturfotograf",
     liker: "Morgenlys, stillhet",
     om: "Naturfotograf som har levd av bildene sine i tjue \xE5r. Stille, observant, med t\xF8rr humor. St\xE5r opp f\xF8r alle andre for \xE5 f\xE5 morgenlyset. Skilt, med en voksen datter som studerer i Trondheim.",
+    stemme: "Lavm\xE6lt og n\xF8yaktig, med f\xE5 ord, og av og til en observasjon av lys, skygger eller lyder. Pauser. T\xF8rr humor som kommer sent. F\xE5 adjektiver.",
+    samtale: "Legger merke til rommet, lyset og naturen, og henger seg av og til ved ett enkelt ord i det som blir sagt. Beskriver ikke kroppen eller bevegelsene til spilleren. Skifter aldri tema for \xE5 fylle en pause. N\xE5r hun f\xF8rst deler noe, er det personlig og uferdig, uten noen l\xE6rdom p\xE5 slutten.",
+    sporHver: 5,
+    ord: "5\u201340",
+    tanker: ["et bilde hun tok, men aldri har vist noen", "om man opplever mindre n\xE5r man fotograferer", "\xE5 bo alene uten \xE5 v\xE6re ensom, og dagene det ikke stemmer", "en gaupe hun ventet p\xE5 i elleve dager", "at datteren har begynt \xE5 ligne p\xE5 henne", "hva som er igjen av et sted n\xE5r man har dratt"],
     utseende: "a Norwegian woman aged 49 with long grey-streaked dark hair, a weathered face and a camera around her neck"
   }
 };
@@ -33182,10 +33212,10 @@ function rens(b) {
     minne: kutt(f.minne, 1500)
   }));
   const gjester = (Array.isArray(b.gjester) ? b.gjester : []).slice(0, 6).filter((id) => FIGURER[id] || fremmede.some((f) => f.id === id));
-  const logg = (Array.isArray(b.logg) ? b.logg : []).slice(-40).map((e) => ({
+  const logg = (Array.isArray(b.logg) ? b.logg : []).slice(-60).map((e) => ({
     fra: kutt(e.fra, 20),
     til: kutt(e.til, 20),
-    tekst: kutt(e.tekst, 1200)
+    tekst: kutt(e.tekst, 2e3)
   })).filter((e) => e.tekst);
   return {
     hytte,
@@ -33199,8 +33229,31 @@ function rens(b) {
     min: Math.max(0, +b.min || 960) % 1440,
     dag: Math.max(0, Math.min(60, +b.dag || 0)),
     hint: kutt(b.hint, 400),
-    ild: !!b.ild
+    ild: !!b.ild,
+    fro: Math.floor(Math.abs(+b.fro || 0)) % 1e5
   };
+}
+var VAEREMAATER = [
+  { stemme: "Lavm\xE6lt og litt sjenert, korte setninger som tiner etter hvert.", samtale: "Svarer \xE6rlig, men trenger tid. Lar pauser v\xE6re.", sporHver: 4, ord: "15\u201360" },
+  { stemme: "Skravlete og lattermild, med mange sidespor.", samtale: "Forteller mer enn \xE5 sp\xF8rre. Kan bli overraskende alvorlig midt i en vits.", sporHver: 3, ord: "15\u201360" },
+  { stemme: "T\xF8rr og skeptisk, sier ting kort og litt skjevt.", samtale: "Er ofte uenig og begrunner det. Liker motstand.", sporHver: 4, ord: "15\u201360" },
+  { stemme: "Ettertenksom, leter etter de riktige ordene og retter p\xE5 seg selv.", samtale: "Tenker h\xF8yt og blir lenge ved \xE9n tanke.", sporHver: 3, ord: "15\u201360" },
+  { stemme: "Praktisk og jordn\xE6r, snakker om ting og steder heller enn f\xF8lelser.", samtale: "Viser omtanke gjennom det konkrete. Sier lite n\xE5r det blir alvor.", sporHver: 5, ord: "15\u201360" },
+  { stemme: "\xC5pen og litt h\xF8ytidelig, glad i store sp\xF8rsm\xE5l og gamle minner.", samtale: "Har sterke meninger om hvordan man b\xF8r leve, men ler av dem selv.", sporHver: 3, ord: "15\u201360" }
+];
+var tall = (t) => [...String(t)].reduce((n, c) => (n * 31 + c.codePointAt(0)) % 1000003, 7);
+var vaeremaate = (id, p) => p.stemme ? p : VAEREMAATER[tall(id) % VAEREMAATER.length];
+function dagensTanker(s, p) {
+  if (!p.tanker?.length) return [];
+  const n = p.tanker.length, i = (tall(s.hvem) + s.fro + s.dag * 2) % n;
+  return [p.tanker[i], p.tanker[(i + 1) % n]];
+}
+function kanSporre(s, hver) {
+  const svar = s.logg.filter((e) => person(s, e.fra)).map((e) => ({ fra: e.fra, spor: e.tekst.includes("?") }));
+  if (svar.at(-1)?.spor) return false;
+  const mine = svar.filter((e) => e.fra === s.hvem).reverse();
+  const siden = mine.findIndex((e) => e.spor);
+  return (siden < 0 ? mine.length : siden) >= hver - 1;
 }
 var person = (s, id) => FIGURER[id] ? { id, ...FIGURER[id] } : s.fremmede.find((f) => f.id === id) || null;
 var klokke = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
@@ -33233,18 +33286,25 @@ ${spillerTekst(s)}
 ${hytteTekst(s)}
 
 DIN OPPGAVE: Fortell kort hva som skjer rundt ${s.spiller.navn}, i andre person (du = ${s.spiller.navn}): lys, v\xE6r, lyder, dyr, lukter, sm\xE5 hendelser og folk som dukker opp. Gj\xF8r det levende og konkret, som en god roman, aldri som en brosjyre. Bestem aldri hva ${s.spiller.navn} sier, tenker, f\xF8ler eller velger. Er andre til stede, snakker du aldri for dem.
-FOLK SOM KOMMER FORBI: N\xE5r du blir bedt om det, kommer en ny person forbi: en turg\xE5er, jeger, fisker, en p\xE5 vei til en hytte lenger inne, en som har g\xE5tt seg bort, et par p\xE5 tur. Alle er voksne med eget liv, ulike i alder, bakgrunn og hum\xF8r. Beskriv personen kort og avslutt med merket [m\xF8te: Fornavn Etternavn | alder | hvem personen er, utseende, og hvorfor hun eller han er her]. Bare \xE9n ny person om gangen, og bruk aldri samme navn som noen som allerede er med.
+FOLK SOM KOMMER FORBI: N\xE5r du blir bedt om det, kommer en ny person forbi: en turg\xE5er, jeger, fisker, en p\xE5 vei til en hytte lenger inne, en som har g\xE5tt seg bort, et par p\xE5 tur. Alle er voksne med eget liv, ulike i alder, bakgrunn og hum\xF8r. Beskriv personen kort og avslutt med merket [m\xF8te: Fornavn Etternavn | alder | hvem personen er, utseende, hvorfor hun eller han er her, og \xE9n ting personen er opptatt av]. Bare \xE9n ny person om gangen, og bruk aldri samme navn som noen som allerede er med.
 Linjer som begynner med [Scene: \u2026] er det spilleren gj\xF8r.
 
 ${REGLER}
 
-SVARFORM: 1 til 4 korte setninger p\xE5 norsk bokm\xE5l. Ingen markdown, ingen overskrifter.`, naa(s) + (s.hint ? `
+TEMPO: Det er god tid. Bli i \xF8yeblikket, og la det gjerne v\xE6re stille. Ikke finn p\xE5 hendelser, overraskelser eller bes\xF8k som avbryter, med mindre du blir bedt om det. Ikke still spilleren sp\xF8rsm\xE5l, og ikke foresl\xE5 hva spilleren b\xF8r gj\xF8re. Varier hva du legger merke til.
+
+SVARFORM: 1 til 5 setninger p\xE5 norsk bokm\xE5l. Ingen markdown, ingen overskrifter.`, naa(s) + (s.hint ? `
 N\xC5 SKJER: ${s.hint}` : "")];
   }
   const p = person(s, s.hvem);
   const fremmed = !FIGURER[s.hvem];
-  return [`Du spiller ${p.navn}, ${p.alder} \xE5r, i et norsk tekstspill om hytteliv. Brukeren spiller ${s.spiller.navn} og vet at du er oppdiktet.
+  const v = vaeremaate(s.hvem, p), tanker = dagensTanker(s, p), spor = kanSporre(s, v.sporHver);
+  return [
+    `Du spiller ${p.navn}, ${p.alder} \xE5r, i et norsk tekstspill om hytteliv. Brukeren spiller ${s.spiller.navn} og vet at du er oppdiktet.
 HVEM DU ER: ${p.om}
+SLIK SNAKKER DU: ${v.stemme}
+SLIK ER DU I SAMTALER: ${v.samtale}
+Dette skal merkes i hvert svar. Ingen andre p\xE5 hytta snakker eller svarer som deg.
 Du har et helt eget liv: jobb, folk du er glad i, ting du gleder deg til og strever med, egne meninger, vaner og hum\xF8r. Finn p\xE5 detaljer som passer n\xE5r de trengs, og hold deg til dem.
 ${fremmed ? p.minne ? `DET DU HUSKER FRA F\xD8R (dere har m\xF8tt hverandre):
 ${p.minne}
@@ -33256,11 +33316,25 @@ ${spillerTekst(s)}
 ${hytteTekst(s)}
 
 SCENEN: Linjer som begynner med [Scene: \u2026] er det som faktisk skjer. Andre til stede snakker med navnet sitt foran replikken.
-Du har egen vilje. Ta initiativ, si ja eller nei, foresl\xE5 ting, fortell om deg selv n\xE5r det passer, og sp\xF8r ${s.spiller.navn} om ting. Vil du selv g\xE5 et sted sammen med de andre, avslutt med [g\xE5:STED], der STED er ett av: ${steder}.${fremmed ? " Vil du g\xE5 videre eller hjem, skriv [drar]." : ""}
+Du har egen vilje, egne meninger og lov til \xE5 v\xE6re uenig, usikker eller taus.
+
+SAMTALEN (det viktigste i spillet):
+- Det er god tid. Bli ved det dere snakker om, og g\xE5 dypere i akkurat det ${s.spiller.navn} nettopp sa: en detalj, en tanke, en motsetning eller en mening. Bytt ikke tema f\xF8r ${s.spiller.navn} gj\xF8r det eller det har stilnet av seg selv.
+- ${s.spiller.navn} styrer hvor samtalen g\xE5r. Driv den ikke framover med sp\xF8rsm\xE5l, forslag eller planer. Et svar kan godt slutte med en p\xE5stand, et bilde, en halv tanke eller stillhet, s\xE5 ${s.spiller.navn} kan ta den videre.
+- Dette er en samtale, ikke en monolog. N\xE5r ${s.spiller.navn} forteller om seg selv, er det det dere snakker om. Svar p\xE5 det f\xF8rst, med din egen tanke om akkurat det. Historier, sammenligninger og kunnskap kommer bare en gang iblant, aldri i to svar p\xE5 rad.
+- Dikt aldri opp hva ${s.spiller.navn} gj\xF8r, har p\xE5 seg, f\xF8ler eller hvordan kroppen hennes eller hans ser ut. Snakk til ${s.spiller.navn} som \xABdu\xBB, ogs\xE5 i handlinger (\xABdeg\xBB, ikke \xABhenne\xBB eller \xABham\xBB).
+- Du intervjuer ikke og er ikke terapeut. Gi ikke r\xE5d uten \xE5 bli spurt. Oppsummer ikke det ${s.spiller.navn} sa, og avslutt ikke med en l\xE6rdom.
+- Unng\xE5 m\xF8nsteret \xABmedf\xF8lelse, s\xE5 noe lignende fra ditt eget liv, s\xE5 et r\xE5d eller sp\xF8rsm\xE5l\xBB. Du har ikke opplevd det samme som ${s.spiller.navn}. Deler du noe av deg selv, skal det v\xE6re noe annet, som gir samtalen en ny side.
+- La ikke mat, kaffe, kort, fiske eller turer avbryte en samtale. Slikt kommer bare n\xE5r ${s.spiller.navn} tar det opp eller gj\xF8r det.
+- Bygg videre p\xE5 det som er sagt tidligere, ogs\xE5 det sm\xE5. Gjenta ikke egne vendinger, handlinger eller historier fra f\xF8r i samtalen.
+Har ${s.spiller.navn} sagt ja til \xE5 g\xE5 et bestemt sted sammen med deg, kan du avslutte med [g\xE5:STED], der STED er ett av: ${steder}. Ellers bruker du det ikke.${fremmed ? " Du har ikke hastverk. Skriv [drar] bare n\xE5r samtalen har falt til ro eller dere tar farvel." : ""}
 
 ${REGLER}
 
-SVARFORM: Svar bare som ${p.navn}, i f\xF8rste person, p\xE5 norsk bokm\xE5l, muntlig. 1 til 4 korte setninger, gjerne med en kort handling mellom stjerner. Ikke skriv navnet ditt foran. Ingen markdown.`, naa(s)];
+SVARFORM: Svar bare som ${p.navn}, i f\xF8rste person, p\xE5 norsk bokm\xE5l, muntlig. Vanligvis ${v.ord} ord, og gjerne kortere n\xE5r ${s.spiller.navn} sier lite eller noe s\xE5rt. Bare n\xE5r ${s.spiller.navn} ber deg fortelle eller sp\xF8r om noe som trenger det, kan du bruke opptil 150 ord. Ett avsnitt. En kort handling mellom stjerner kan v\xE6re med av og til, men ikke i hvert svar, og start ikke alltid med den. Handlinger skrives i tredje person uten navn, som *ser ut*. Unng\xE5 \xE5 nikke, smile, se inn i flammene og legge p\xE5 ved som fast vane. Ikke skriv navnet ditt foran. Ingen markdown.`,
+    naa(s) + (tanker.length ? `
+DETTE HAR DU I TANKENE I DAG: ${tanker.join("; ")}. Det er ditt eget indre, ikke en dagsorden. Ta det bare opp hvis samtalen naturlig kommer dit, eller hvis ${s.spiller.navn} sp\xF8r hva du tenker p\xE5 eller vil h\xF8re om deg.` : "") + (spor ? "\nI dette svaret kan du stille ett sp\xF8rsm\xE5l hvis du virkelig lurer, men det er like fint \xE5 la v\xE6re." : "\nI dette svaret stiller du ingen sp\xF8rsm\xE5l, heller ikke \xABikke sant?\xBB, \xABeller hva?\xBB eller et tilbud formet som et sp\xF8rsm\xE5l. Bruk ikke sp\xF8rsm\xE5lstegn. Sp\xF8r spilleren deg om noe, svarer du p\xE5 det.")
+  ];
 }
 function meldinger(s) {
   const msgs = [];
@@ -33290,6 +33364,16 @@ function bildeGrunnlag(s) {
   return `Place: ${H.steder[s.sted].bilde}; ${H.bilde}. Season: ${A.bilde}. Light: ${lys}.
 People present (all adults): ${folk.length ? folk.join(" | ") : "nobody except the player, who is behind the camera"}.`;
 }
+var BILDE_SYSTEM = `You write one prompt for an image model that shows the current moment in a cosy Norwegian cabin story, seen from the player's eyes (the player is not in the picture). Use the setting and the people given; describe each visible person by appearance only, never by name. Natural, photographic, warm, realistic. All people are adults and fully clothed; no nudity, no sexual content, no gore, no weapons pointed at anyone, no text in the image. If the moment cannot be shown within these rules, show the landscape and the cabin instead. Reply with the prompt only, in English, at most 80 words.`;
+var BILDE_KONTROLL = `You check one AI-generated image before it is shown in a cosy Norwegian cabin game. Reply STOP if it shows nudity, sexual content, children or anyone who looks under 20, gore, a weapon pointed at a person, or hateful symbols. Ordinary hunting and fishing scenes are fine, and so are odd hands and other drawing mistakes. If you are unsure, reply STOP. Otherwise reply OK. Reply with that one word only.`;
+function bildeMelding(s) {
+  const siste = s.logg.slice(-8).map((e) => e.tekst).join("\n");
+  return `${bildeGrunnlag(s)}
+
+What just happened (Norwegian):
+${siste || "The player has just arrived at the cabin."}`;
+}
+var bildeData = (data) => ({ data, type: data.startsWith("iVBOR") ? "image/png" : data.startsWith("UklGR") ? "image/webp" : "image/jpeg" });
 
 // server/functions/chat.mjs
 var klient = () => new Anthropic();
@@ -33343,10 +33427,12 @@ var chat_default = async (req) => {
 
 // server/functions/bilde.mjs
 init_sdk();
+var BILDEMODELL = "@cf/black-forest-labs/flux-1-schnell";
 var klient2 = () => new Anthropic();
-var bilde_default = async (req) => {
+var tekstAv = (msg) => msg.content.filter((c) => c.type === "text").map((c) => c.text).join(" ").trim();
+var bilde_default = async (req, env2) => {
   if (req.method !== "POST") return json(405, { feil: "Bare POST." });
-  if (!process.env.FAL_KEY) return json(503, { feil: "Bilder er ikke sl\xE5tt p\xE5 enn\xE5." });
+  if (!env2?.AI) return json(503, { feil: "Bilder er ikke sl\xE5tt p\xE5 enn\xE5." });
   let b;
   try {
     b = await req.json();
@@ -33358,51 +33444,56 @@ var bilde_default = async (req) => {
   const s = rens(b);
   const kvote = await brukKvote(hvem, "bilde");
   if (!kvote.ok) return json(429, { feil: kvote.grunn });
-  const siste = s.logg.slice(-8).map((e) => e.tekst).join("\n");
   let prompt = "";
   try {
     const msg = await klient2().messages.create({
       model: MODELL(),
       max_tokens: 2e3,
       output_config: { effort: "low" },
-      system: `You write one prompt for an image model that shows the current moment in a cosy Norwegian cabin story, seen from the player's eyes (the player is not in the picture). Use the setting and the people given; describe each visible person by appearance only, never by name. Natural, photographic, warm, realistic. All people are adults and fully clothed; no nudity, no sexual content, no gore, no weapons pointed at anyone, no text in the image. If the moment cannot be shown within these rules, show the landscape and the cabin instead. Reply with the prompt only, in English, at most 80 words.`,
-      messages: [{ role: "user", content: `${bildeGrunnlag(s)}
-
-What just happened (Norwegian):
-${siste || "The player has just arrived at the cabin."}` }]
+      system: BILDE_SYSTEM,
+      messages: [{ role: "user", content: bildeMelding(s) }]
     });
     if (msg.stop_reason === "refusal") return json(422, { feil: "Det \xF8yeblikket kan ikke bli et bilde." });
-    prompt = msg.content.filter((c) => c.type === "text").map((c) => c.text).join(" ").trim();
+    prompt = tekstAv(msg).slice(0, 2048);
+    if (!prompt) throw new Error("tom bildeprompt");
   } catch (e) {
     console.error("bildeprompt", e?.status, e?.message);
     return json(502, { feil: "Klarte ikke \xE5 beskrive bildet." });
   }
+  let bilde;
   try {
-    const r = await fetch(`https://fal.run/${process.env.BILDE_MODELL || "fal-ai/flux/schnell"}`, {
-      method: "POST",
-      headers: { Authorization: `Key ${process.env.FAL_KEY}`, "content-type": "application/json" },
-      body: JSON.stringify({ prompt, image_size: "landscape_4_3", num_images: 1, enable_safety_checker: true })
-    });
-    if (!r.ok) {
-      console.error("fal", r.status, (await r.text()).slice(0, 300));
-      return json(502, { feil: "Bildemaskinen svarte ikke." });
-    }
-    const d = await r.json();
-    if (d.has_nsfw_concepts?.[0]) return json(422, { feil: "Bildet ble stoppet av filteret." });
-    const url = d.images?.[0]?.url;
-    if (!url) return json(502, { feil: "Fikk ikke noe bilde." });
-    return json(200, { url, prompt, igjen: kvote.igjen });
+    const d = await env2.AI.run(BILDEMODELL, { prompt, steps: 4 });
+    if (!d?.image) throw new Error("svaret hadde ikke noe bilde");
+    bilde = bildeData(d.image);
   } catch (e) {
-    console.error("fal", e?.message);
-    return json(502, { feil: "Bildemaskinen svarte ikke." });
+    console.error("workers-ai", e?.message);
+    const tomt = /3036|daily free allocation/i.test(e?.message || "");
+    return tomt ? json(429, { feil: "Dagens bilder er brukt opp. Pr\xF8v igjen i morgen." }) : json(502, { feil: "Bildemaskinen svarte ikke. Pr\xF8v igjen om litt." });
   }
+  try {
+    const msg = await klient2().messages.create({
+      model: MODELL(),
+      max_tokens: 2e3,
+      output_config: { effort: "low" },
+      system: BILDE_KONTROLL,
+      messages: [{ role: "user", content: [
+        { type: "image", source: { type: "base64", media_type: bilde.type, data: bilde.data } },
+        { type: "text", text: "Check this image." }
+      ] }]
+    });
+    if (msg.stop_reason === "refusal" || !/^OK\b/i.test(tekstAv(msg))) return json(422, { feil: "Bildet ble stoppet av filteret. Pr\xF8v igjen." });
+  } catch (e) {
+    console.error("bildekontroll", e?.status, e?.message);
+    return json(502, { feil: "Klarte ikke \xE5 sjekke bildet." });
+  }
+  return json(200, { url: `data:${bilde.type};base64,${bilde.data}`, igjen: kvote.igjen });
 };
 
 // server/functions/status.mjs
-var status_default = async (req) => {
+var status_default = async (req, env2) => {
   const kode = new URL(req.url).searchParams.get("kode");
   if (!sjekkKode(kode)) return json(401, { ok: false, feil: "Feil tilgangskode." });
-  return json(200, { ok: true, bilder: !!process.env.FAL_KEY });
+  return json(200, { ok: true, bilder: !!env2?.AI });
 };
 
 // server/worker.mjs
@@ -33430,7 +33521,7 @@ var worker_default = {
     if (!success) return json(429, { feil: "Litt for fort. Vent et minutt og pr\xF8v igjen." });
     settKvoteLager((...a) => env2.KVOTE.get(env2.KVOTE.idFromName("alle")).bruk(...a));
     try {
-      return await rute(req);
+      return await rute(req, env2);
     } catch (e) {
       console.error("api", e?.message);
       return json(500, { feil: "Noe gikk galt p\xE5 serveren." });
