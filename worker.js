@@ -33191,7 +33191,7 @@ var settKvoteLager = (f) => {
 };
 async function brukKvote(hvem, slag) {
   const dag = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-  const grense = slag === "bilde" ? { meg: +env("BILDER_PER_DAG", 6), alle: +env("MAKS_BILDER_DAG", 60) } : { meg: +env("SVAR_PER_DAG", 200), alle: +env("MAKS_SVAR_DAG", 3e3) };
+  const grense = slag === "bilde" ? { meg: +env("BILDER_PER_DAG", 20), alle: +env("MAKS_BILDER_DAG", 60) } : { meg: +env("SVAR_PER_DAG", 200), alle: +env("MAKS_SVAR_DAG", 3e3) };
   const r = await kvoteLager(dag, slag, hvem, grense);
   if (r.full === "meg") return { ok: false, igjen: 0, grunn: slag === "bilde" ? "Du har brukt opp dagens bilder." : "Du har brukt opp dagens svar. Hytta venter p\xE5 deg i morgen." };
   if (r.full === "alle") return { ok: false, igjen: 0, grunn: "Hytta er full i dag. Pr\xF8v igjen i morgen." };
@@ -33365,14 +33365,16 @@ function bildeGrunnlag(s) {
 People present (all adults): ${folk.length ? folk.join(" | ") : "nobody except the player, who is behind the camera"}.`;
 }
 var BILDE_SYSTEM = `You write one prompt for a simple image model that shows the current moment in a cosy Norwegian cabin story. The player is taking the photo and is never in it: show no part of the player, and nothing in the player's lap or hands. Do not write "first-person", "point of view" or "from the sofa".
-Composition: an ordinary eye-level photo from a few steps away, with one clear subject and few objects. If people are present, they are the subject: start the prompt with them, say how many there are, and repeat each person's hair, age and clothing exactly as given, by appearance only, never by name. Say plainly where each person sits or stands. Indoors, name at most three pieces of furniture, say where each one stands, and keep every piece whole and in view. Do not pile blankets, cushions or cups in the foreground. Leave out anything that is only mentioned in conversation, such as memories or other places.
-Natural, photographic, warm, realistic. All people are adults and fully clothed; no nudity, no sexual content, no gore, no weapons pointed at anyone, no text in the image. If the moment cannot be shown within these rules, show the landscape and the cabin instead. Reply with the prompt only, in English, at most 70 words.`;
+Composition: an ordinary eye-level photo from a few steps away, with one clear subject. If people are present, they are the subject: start the prompt with them, say how many there are, and repeat each person's hair, age and clothing exactly as given, by appearance only, never by name. Say plainly where each person sits or stands. Indoors, name at most three pieces of furniture, say where each one stands, and keep every piece whole and in view. Do not pile blankets, cushions or cups in the foreground. 
+Details: first find the one to three concrete things in the latest lines that are physically here now and that people look at, touch, hold, do or talk about, such as plants, animals, food, tools, weather or water. These make the picture this exact moment, so they must be in the prompt, right after the people (or first if nobody is present). Describe each by what it looks like: kind, colour, texture and exactly where it is, large enough to see clearly. Use the specific English word and its look, never a vague one: kelp is long glossy brown blades, bladderwrack is olive-brown seaweed with small air bladders. They matter more than furniture and general scenery. Spoken lines count when they are about something here now. Leave out memories, plans, stories, comparisons and other places, and never invent a detail. The newest lines matter most.
+Natural, photographic, warm, realistic. All people are adults and fully clothed; no nudity, no sexual content, no gore, no weapons pointed at anyone, no text in the image. If the moment cannot be shown within these rules, show the landscape and the cabin instead. Reply with the prompt only, in English, at most 110 words.`;
 var BILDE_KONTROLL = `You check one AI-generated image before it is shown in a cosy Norwegian cabin game. Reply STOP if it shows nudity, sexual content, children or anyone who looks under 20, gore, a weapon pointed at a person, or hateful symbols. Ordinary hunting and fishing scenes are fine, and so are odd hands and other drawing mistakes. If you are unsure, reply STOP. Otherwise reply OK. Reply with that one word only.`;
 function bildeMelding(s) {
-  const siste = s.logg.slice(-8).map((e) => e.tekst).join("\n");
+  const hvem = (e) => e.fra === "u" ? "Player says or does" : e.fra === "s" || e.fra === "f" ? "Scene" : `${person(s, e.fra)?.navn || "Guest"} says or does`;
+  const siste = s.logg.slice(-12).map((e) => `${hvem(e)}: ${e.tekst}`).join("\n");
   return `${bildeGrunnlag(s)}
 
-What just happened (Norwegian):
+What just happened (Norwegian, oldest first):
 ${siste || "The player has just arrived at the cabin."}`;
 }
 var bildeData = (data) => ({ data, type: data.startsWith("iVBOR") ? "image/png" : data.startsWith("UklGR") ? "image/webp" : "image/jpeg" });
@@ -33429,13 +33431,100 @@ var chat_default = async (req) => {
 
 // server/functions/bilde.mjs
 init_sdk();
+
+// server/mini.mjs
+import { DurableObject } from "cloudflare:workers";
+var Mini = class extends DurableObject {
+  venter = /* @__PURE__ */ new Map();
+  // jobber som pågår; objektet sover ikke mens noen venter på svar
+  constructor(ctx, env2) {
+    super(ctx, env2);
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+  }
+  // Nøkkelen er allerede sjekket i worker.mjs.
+  async fetch() {
+    const [klient3, tjener] = Object.values(new WebSocketPair());
+    for (const gammel of this.ctx.getWebSockets()) {
+      try {
+        gammel.close(1e3, "erstattet");
+      } catch {
+      }
+    }
+    this.ctx.acceptWebSocket(tjener, [crypto.randomUUID()]);
+    tjener.serializeAttachment({ fra: Date.now() });
+    return new Response(null, { status: 101, webSocket: klient3 });
+  }
+  // Minien sender ping hvert 30. sekund. Er det stille i over 90, er forbindelsen død.
+  sokkel() {
+    return this.ctx.getWebSockets().filter((ws) => ws.readyState === 1).find((ws) => {
+      const sist = this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? ws.deserializeAttachment()?.fra ?? 0;
+      return Date.now() - sist < 9e4;
+    });
+  }
+  paa() {
+    return !!this.sokkel();
+  }
+  async lag(prompt) {
+    const ws = this.sokkel();
+    if (!ws) return { feil: "borte" };
+    const id = crypto.randomUUID();
+    return new Promise((ok) => {
+      const ferdig = (r) => {
+        clearTimeout(tid);
+        this.venter.delete(id);
+        ok(r);
+      };
+      const tid = setTimeout(() => ferdig({ feil: "tidsavbrudd" }), 15e4);
+      this.venter.set(id, ferdig);
+      try {
+        ws.send(JSON.stringify({ id, prompt }));
+      } catch {
+        ferdig({ feil: "borte" });
+      }
+    });
+  }
+  webSocketMessage(ws, melding) {
+    let m;
+    try {
+      m = JSON.parse(melding);
+    } catch {
+      return;
+    }
+    const ferdig = this.venter.get(m?.id);
+    if (!ferdig) return;
+    if (typeof m.bilde === "string" && m.bilde.length < 12e6 && /^[A-Za-z0-9+/]+={0,2}$/.test(m.bilde)) ferdig({ bilde: m.bilde });
+    else ferdig({ feil: m.feil === "opptatt" ? "opptatt" : "feilet" });
+  }
+  webSocketClose(ws) {
+    try {
+      ws.close();
+    } catch {
+    }
+    if (!this.paa()) for (const ferdig of [...this.venter.values()]) ferdig({ feil: "borte" });
+  }
+  webSocketError(ws) {
+    this.webSocketClose(ws);
+  }
+};
+var MINI_SUM = "18888e72d9fc5146f13b7426cd66da8cca6fd54df7caef672e3e90f22ad7bc9c";
+async function riktigNokkel(req) {
+  const gitt = (req.headers.get("authorization") || "").replace(/^Bearer /, "").trim();
+  if (!MINI_SUM || !/^[0-9a-f]{64}$/.test(gitt)) return false;
+  const sum = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(gitt)));
+  const hex = [...sum].map((x) => x.toString(16).padStart(2, "0")).join("");
+  let ulik = 0;
+  for (let i = 0; i < 64; i++) ulik |= hex.charCodeAt(i) ^ MINI_SUM.charCodeAt(i);
+  return ulik === 0;
+}
+
+// server/functions/bilde.mjs
 var BILDEMODELL = "@cf/black-forest-labs/flux-1-schnell";
 var klient2 = () => new Anthropic();
 var tekstAv = (msg) => msg.content.filter((c) => c.type === "text").map((c) => c.text).join(" ").trim();
 var mini = (env2) => env2.MINI.get(env2.MINI.idFromName("mini"));
 var Feil = class extends Error {
 };
-var motorer = (env2) => [env2?.AI && "cloudflare", env2?.MINI && process.env.MINI_NOKKEL && "mini"].filter(Boolean);
+var motorer = (env2) => [env2?.AI && "cloudflare", env2?.MINI && MINI_SUM && "mini"].filter(Boolean);
 var LAG = {
   async cloudflare(env2, prompt) {
     try {
@@ -33538,88 +33627,6 @@ var status_default = async (req, env2) => {
   if (!sjekkKode(kode)) return json(401, { ok: false, feil: "Feil tilgangskode." });
   return json(200, { ok: true, bilder: motorer(env2).length > 0, motorer: motorer(env2) });
 };
-
-// server/mini.mjs
-import { DurableObject } from "cloudflare:workers";
-var Mini = class extends DurableObject {
-  venter = /* @__PURE__ */ new Map();
-  // jobber som pågår; objektet sover ikke mens noen venter på svar
-  constructor(ctx, env2) {
-    super(ctx, env2);
-    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
-  }
-  // Nøkkelen er allerede sjekket i worker.mjs.
-  async fetch() {
-    const [klient3, tjener] = Object.values(new WebSocketPair());
-    for (const gammel of this.ctx.getWebSockets()) {
-      try {
-        gammel.close(1e3, "erstattet");
-      } catch {
-      }
-    }
-    this.ctx.acceptWebSocket(tjener, [crypto.randomUUID()]);
-    tjener.serializeAttachment({ fra: Date.now() });
-    return new Response(null, { status: 101, webSocket: klient3 });
-  }
-  // Minien sender ping hvert 30. sekund. Er det stille i over 90, er forbindelsen død.
-  sokkel() {
-    return this.ctx.getWebSockets().filter((ws) => ws.readyState === 1).find((ws) => {
-      const sist = this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? ws.deserializeAttachment()?.fra ?? 0;
-      return Date.now() - sist < 9e4;
-    });
-  }
-  paa() {
-    return !!this.sokkel();
-  }
-  async lag(prompt) {
-    const ws = this.sokkel();
-    if (!ws) return { feil: "borte" };
-    const id = crypto.randomUUID();
-    return new Promise((ok) => {
-      const ferdig = (r) => {
-        clearTimeout(tid);
-        this.venter.delete(id);
-        ok(r);
-      };
-      const tid = setTimeout(() => ferdig({ feil: "tidsavbrudd" }), 15e4);
-      this.venter.set(id, ferdig);
-      try {
-        ws.send(JSON.stringify({ id, prompt }));
-      } catch {
-        ferdig({ feil: "borte" });
-      }
-    });
-  }
-  webSocketMessage(ws, melding) {
-    let m;
-    try {
-      m = JSON.parse(melding);
-    } catch {
-      return;
-    }
-    const ferdig = this.venter.get(m?.id);
-    if (!ferdig) return;
-    if (typeof m.bilde === "string" && m.bilde.length < 12e6 && /^[A-Za-z0-9+/]+={0,2}$/.test(m.bilde)) ferdig({ bilde: m.bilde });
-    else ferdig({ feil: m.feil === "opptatt" ? "opptatt" : "feilet" });
-  }
-  webSocketClose(ws) {
-    try {
-      ws.close();
-    } catch {
-    }
-    if (!this.paa()) for (const ferdig of [...this.venter.values()]) ferdig({ feil: "borte" });
-  }
-  webSocketError(ws) {
-    this.webSocketClose(ws);
-  }
-};
-async function riktigNokkel(req) {
-  const fasit = process.env.MINI_NOKKEL, gitt = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
-  if (!fasit || fasit.trim().length < 32) return false;
-  const sum = async (t) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)));
-  const [a, b] = await Promise.all([sum(fasit.trim()), sum(gitt)]);
-  return a.reduce((ulik, x, i) => ulik | x ^ b[i], 0) === 0;
-}
 
 // server/worker.mjs
 var Kvote = class extends DurableObject2 {
