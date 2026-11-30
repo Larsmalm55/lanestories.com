@@ -45,7 +45,7 @@ details { margin-top: 18px; }
 .figurvalg button i { display: block; font-style: normal; font-size: .8rem; color: var(--glo); margin-top: 4px; }
 
 /* Spillet */
-#spill { padding: 0; display: grid; width: 100%; align-items: stretch; grid-template-rows: auto auto auto auto 1fr auto auto auto auto; height: 100dvh; max-width: 900px; margin: 0 auto; }
+#spill { padding: 0; display: grid; width: 100%; grid-template-columns: minmax(0, 1fr); justify-content: stretch; align-items: stretch; grid-template-rows: auto auto auto auto 1fr auto auto auto auto; height: 100dvh; max-width: 900px; margin: 0 auto; }
 #spill[hidden] { display: none; }
 .topp { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--linje); }
 .scene { height: 22vh; min-height: 120px; position: relative; background: var(--himmel, linear-gradient(#2b3b4f, #a86b3c)); background-size: cover; background-position: center; transition: background 1.2s; }

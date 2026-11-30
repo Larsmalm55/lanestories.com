@@ -9,7 +9,7 @@ export const HYTTER = {
     bilde: 'a dark-stained log cabin with a turf roof beside a small mountain lake in western Norway, birch and pine, a mountain behind',
     steder: {
       tunet:   { navn: 'Tunet',   ved: 'ute på tunet foran hytta', bilde: 'the yard in front of the log cabin' },
-      stua:    { navn: 'Stua',    ved: 'i stua, med peisen og den store sofaen', inne: 1, bilde: 'a cosy log cabin living room with a stone fireplace' },
+      stua:    { navn: 'Stua',    ved: 'i stua, med peisen og den store sofaen', inne: 1, ovn: 1, bilde: 'a cosy log cabin living room with a stone fireplace' },
       kjokken: { navn: 'Kjøkkenet', ved: 'rundt langbordet på kjøkkenet', inne: 1, bilde: 'a rustic cabin kitchen with a long wooden table' },
       badstua: { navn: 'Badstua', ved: 'i den vedfyrte badstua nede ved vannet', bilde: 'a small wood-fired sauna hut by the lake' },
       vannet:  { navn: 'Vannet',  ved: 'nede ved vannet, med robåten og fiskeplassene', bilde: 'the shore of a mountain lake with a wooden rowing boat' },
@@ -24,7 +24,7 @@ export const HYTTER = {
     bilde: 'an old white-painted wooden sea cabin with a boathouse and a jetty at the end of a narrow Norwegian fjord, steep green slopes and waterfalls',
     steder: {
       tunet:  { navn: 'Tunet',   ved: 'på tunet mellom hytta og naustet', bilde: 'the yard between a white wooden cabin and a boathouse by a fjord' },
-      stua:   { navn: 'Stua',    ved: 'i stua med vedovnen og vinduet mot fjorden', inne: 1, bilde: 'a cosy old cabin living room with a wood stove and a window over a fjord' },
+      stua:   { navn: 'Stua',    ved: 'i stua med vedovnen og vinduet mot fjorden', inne: 1, ovn: 1, bilde: 'a cosy old cabin living room with a wood stove and a window over a fjord' },
       naustet:{ navn: 'Naustet', ved: 'i naustet med snekka og garnene', inne: 1, bilde: 'inside an old wooden boathouse with a small wooden boat and fishing nets' },
       brygga: { navn: 'Brygga',  ved: 'ute på brygga ved fjorden', bilde: 'a wooden jetty on a calm fjord' },
       sjoen:  { navn: 'På sjøen', ved: 'ute på fjorden i snekka', bilde: 'a small wooden boat out on a Norwegian fjord' },
@@ -38,7 +38,7 @@ export const HYTTER = {
     bilde: 'a small log hut deep in a spruce forest in eastern Norway, beside a slow river and wide bogs',
     steder: {
       tunet:  { navn: 'Tunet',   ved: 'på tunet foran koia, med bålplassen', bilde: 'a fire pit in front of a small log hut in a spruce forest' },
-      koia:   { navn: 'Koia',    ved: 'inne i koia, med vedovnen og køyene', inne: 1, bilde: 'inside a small log hut with a wood stove, bunk beds and paraffin lamps' },
+      koia:   { navn: 'Koia',    ved: 'inne i koia, med vedovnen og køyene', inne: 1, ovn: 1, bilde: 'inside a small log hut with a wood stove, bunk beds and paraffin lamps' },
       elva:   { navn: 'Elva',    ved: 'nede ved elva, med fiskeplassene', bilde: 'a slow river in a spruce forest' },
       skogen: { navn: 'Skogen',  ved: 'inne i granskogen', bilde: 'a dense old spruce forest' },
       myra:   { navn: 'Myra',    ved: 'ute på den store myra', bilde: 'a wide open bog with small pines' },
@@ -78,7 +78,7 @@ export const FIGURER = {
 
 // Handlinger: tekst som blir en scene, minutter som går, og om de passer for et sted eller en årstid.
 export const HANDLINGER = [
-  { id: 'peis',   tekst: 'Fyr i ovnen',        scene: 'tenner opp i ovnen og legger på mer ved', min: 15, inne: true },
+  { id: 'peis',   tekst: 'Fyr i ovnen',        scene: 'tenner opp i ovnen og legger på mer ved', min: 15, ovn: true },
   { id: 'kaffe',  tekst: 'Kok kaffe',          scene: 'koker kaffe og finner fram kopper', min: 15 },
   { id: 'mat',    tekst: 'Lag middag',         scene: 'begynner å lage middag', min: 60 },
   { id: 'fisk',   tekst: 'Fisk',               scene: 'finner fram fiskestanga og begynner å fiske', min: 90, ute: true },

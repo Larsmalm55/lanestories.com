@@ -5,6 +5,8 @@ const $ = id => document.getElementById(id);
 const LAGRE = 'hyttespillet.v1', KJENTE = 'hyttespillet.kjente.v1', KODE = 'hyttespillet.kode';
 const les = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const skrivLs = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const MAKS_FOLK = 6, MAKS_LOGG = 400; // serveren tar imot høyst seks til stede
+const feiltekst = e => e instanceof TypeError ? 'Fikk ikke kontakt med hytta. Sjekk nettet.' : e.message || 'Noe gikk galt.';
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 let st = les(LAGRE, null);
@@ -33,7 +35,7 @@ $('inn').onclick = async () => {
     if (!r.ok || !d.ok) throw new Error(d.feil || 'Feil tilgangskode.');
     kode = k; localStorage.setItem(KODE, k); bilderPaa = !!d.bilder;
     st ? startSpill() : visOppsett();
-  } catch (e) { $('innfeil').textContent = e.message || 'Fikk ikke kontakt.'; }
+  } catch (e) { $('innfeil').textContent = feiltekst(e); }
   $('inn').disabled = false;
 };
 const vis = id => ['inngang', 'oppsett', 'spill'].forEach(s => { $(s).hidden = s !== id; });
@@ -91,9 +93,9 @@ function tegnTopp() {
   const natt = h >= 22 || h < 5, skumring = h < 7 || h >= 20;
   const himmel = { vaar: ['#7fa6c4', '#c9d6b0'], sommer: ['#6fa3d6', '#e8c68a'], hoest: ['#55708c', '#c98a44'], vinter: ['#8aa3bd', '#e6eef5'] }[st.aarstid];
   const [a, b] = natt ? ['#0b1020', '#1d2338'] : skumring ? ['#30324f', '#c9774a'] : himmel;
-  const bildeUrl = `img/${st.hytte}-${st.aarstid}.jpg`;
+  const bildeUrl = `${st.hytte}-${st.aarstid}.jpg`;
   $('scene').style.setProperty('--himmel', `linear-gradient(${natt ? '#0b1020cc, #1d2338cc' : 'transparent, transparent'}), url(${bildeUrl}), linear-gradient(${a}, ${b})`);
-  $('igjen').textContent = bilderPaa ? '' : 'Bilder er ikke slått på i denne testen.';
+  $('lagBilde').hidden = !bilderPaa;
   $('lagBilde').disabled = !bilderPaa || travel;
 }
 function tegnSteder() {
@@ -114,7 +116,7 @@ function tegnHandlinger() {
   const el = $('handlinger'); el.innerHTML = '';
   const inne = !!H().steder[st.sted].inne;
   for (const h of HANDLINGER) {
-    if (h.inne && !inne) continue; if (h.ute && inne) continue; if (h.aarstid && h.aarstid !== st.aarstid) continue;
+    if (h.ovn && !H().steder[st.sted].ovn) continue; if (h.inne && !inne) continue; if (h.ute && inne) continue; if (h.aarstid && h.aarstid !== st.aarstid) continue;
     const b = document.createElement('button'); b.textContent = h.tekst; b.disabled = travel;
     b.onclick = () => handling(h); el.append(b);
   }
@@ -149,9 +151,17 @@ function boble(e) {
 }
 function tegnLogg() { const el = $('logg'); el.innerHTML = ''; st.logg.forEach(e => el.append(boble(e))); rull(); }
 const rull = () => { const el = $('logg'); el.scrollTop = el.scrollHeight; };
-function legg(e) { st.logg.push(e); $('logg').append(boble(e)); rull(); lagre(); }
+function legg(e) { st.logg.push(e); if (st.logg.length > MAKS_LOGG) st.logg.splice(0, st.logg.length - MAKS_LOGG); $('logg').append(boble(e)); rull(); lagre(); }
 const notat = tekst => legg({ fra: 's', tekst });
-function feil(tekst) { const d = boble({ fra: 'feil', tekst }); $('logg').append(d); rull(); }
+function feil(tekst, igjen) {
+  const d = boble({ fra: 'feil', tekst });
+  if (igjen) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'lett'; b.textContent = 'Prøv igjen';
+    b.onclick = () => { if (travel) return; d.remove(); igjen(); };
+    d.append(' ', b);
+  }
+  $('logg').append(d); rull();
+}
 function tegnBilder() {
   const el = $('bilder'); el.innerHTML = '';
   st.bilder.slice().reverse().forEach(b => { const i = document.createElement('img'); i.src = b.bilde; i.onclick = () => visBilde(b); el.append(i); });
@@ -159,9 +169,14 @@ function tegnBilder() {
 function visBilde(b) { $('visBilde').src = b.bilde; $('visTekst').textContent = b.tekst || ''; $('vis').showModal(); }
 
 /* ---------- samtale med serveren ---------- */
+// Bare fremmede som er her nå, eller som nettopp har sagt noe, sendes med (serveren tar imot høyst 12).
+function aktuelle() {
+  const her = new Set(G().map(p => p.id)), nylig = new Set(st.logg.slice(-40).map(e => e.fra));
+  return [...st.fremmede.filter(f => her.has(f.id)), ...st.fremmede.filter(f => !her.has(f.id) && nylig.has(f.id))].slice(0, 12);
+}
 function tilstand(hvem) {
   return { kode, hvem, hytte: st.hytte, aarstid: st.aarstid, sted: st.sted, spiller: st.spiller,
-    gjester: G().map(p => p.id), fremmede: st.fremmede, min: st.min % 1440, dag: st.dag, ild: st.ild,
+    gjester: G().map(p => p.id), fremmede: aktuelle(), min: st.min % 1440, dag: st.dag, ild: st.ild,
     hint: hvem === 'forteller' ? hint : '', logg: st.logg.filter(e => !e.bilde).slice(-40).map(e => ({ fra: e.fra, til: e.til, tekst: e.tekst })) };
 }
 function spor(ids) { ids.forEach(id => { if (!ko.includes(id)) ko.push(id); }); if (!travel) neste(); }
@@ -176,7 +191,7 @@ async function neste() {
   settTravel(true);
   const vent = boble({ fra: id === 'forteller' ? 'f' : id, tekst: '…' }); $('logg').append(vent); rull();
   let full = '';
-  const body = tilstand(id); if (id === 'forteller') hint = '';
+  const opphold = st, body = tilstand(id), brukt = hint; if (id === 'forteller') hint = '';
   try {
     const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.feil || 'Fikk ikke svar.'); }
@@ -193,12 +208,18 @@ async function neste() {
       }
     }
     vent.remove();
+    if (st !== opphold) return; // spilleren reiste hjem mens svaret kom
+    if (!slutt) throw new Error('Forbindelsen ble brutt.');
     const tekst = rensTekst(full);
+    if (!tekst && !/\[(gå|drar|møte)/i.test(full)) throw new Error('Det kom ikke noe svar.');
     if (tekst) legg({ fra: id === 'forteller' ? 'f' : id, tekst });
     merker(p, full);
-    if (slutt && slutt.igjen <= 10) $('igjen').textContent = `${slutt.igjen} svar igjen i dag`;
+    $('igjen').textContent = slutt && slutt.igjen <= 10 ? `${slutt.igjen} svar igjen i dag` : '';
   } catch (e) {
-    vent.remove(); feil(e.message); ko.length = 0;
+    vent.remove();
+    if (st !== opphold) return;
+    ko.length = 0;
+    feil(feiltekst(e), () => { if (id === 'forteller') hint = brukt; spor([id]); });
   }
   tegnTopp(); neste();
 }
@@ -217,12 +238,13 @@ function merker(p, t) {
     const k = Object.keys(H().steder).find(k => k === w || w.startsWith(k.slice(0, 4)) || H().steder[k].navn.toLowerCase().startsWith(w.slice(0, 4)));
     if (k && k !== st.sted) { notat(`${p.navn.split(' ')[0]} går mot ${H().steder[k].navn.toLowerCase()}, og du blir med.`); gaaTil(k, true); }
   }
-  if (/\[drar\]/i.test(t) && st.fremmede.some(f => f.id === p.id)) setTimeout(() => {
+  if (/\[drar\]/i.test(t) && st.fremmede.some(f => f.id === p.id)) { const opphold = st; setTimeout(() => {
+    if (st !== opphold || st.borte.includes(p.id)) return;
     husk(p.id); st.borte.push(p.id); notat(`${p.navn} sier ha det og går videre.`); tegnGjester(); tegnTil(); tegnHandlinger(); lagre();
-  }, 1200);
+  }, 1200); }
 }
 function moete(navn, alder, om) {
-  if (!(alder >= 20) || !navn) return;
+  if (!(alder >= 20) || !navn || G().length >= MAKS_FOLK) return;
   if (Object.values(FIGURER).some(f => f.navn === navn) || G().some(g => g.navn === navn)) return;
   const gammel = Object.values(kjente).find(k => k.navn === navn);
   if (gammel) return kommerTilbake(gammel.id);
@@ -235,7 +257,9 @@ function moete(navn, alder, om) {
 }
 function kommerTilbake(id, tekst) {
   const k = kjente[id]; if (!k) return;
-  if (!st.fremmede.some(f => f.id === id)) st.fremmede.push({ ...k });
+  if (G().length >= MAKS_FOLK) return notat('Det er fullt på hytta nå.');
+  const f = st.fremmede.find(f => f.id === id);
+  if (f) f.minne = k.minne; else st.fremmede.push({ ...k });
   st.borte = st.borte.filter(x => x !== id);
   if (!st.gjester.includes(id)) st.gjester.push(id);
   if (tekst) notat(tekst); else notat(`${k.navn} kommer gående. Dere har møttes før.`);
@@ -267,6 +291,7 @@ function handling(h) {
   spor([pick(G()).id]);
 }
 function moeteSjanse(sjanse) {
+  if (G().length >= MAKS_FOLK) sjanse = 0;
   const gamle = Object.values(kjente).filter(k => !G().some(g => g.id === k.id));
   const r = Math.random();
   if (r < sjanse * 0.25 && gamle.length) return kommerTilbake(pick(gamle).id);
@@ -277,8 +302,9 @@ function sov() {
   st.fremmede.filter(f => G().some(g => g.id === f.id)).forEach(f => husk(f.id));
   if (st.min >= 5 * 60) st.dag++;
   st.min = 7 * 60 + 30; st.ild = false;
+  st.sted = Object.keys(H().steder).find(k => H().steder[k].ovn);
   notat(G().length ? 'Dere legger dere. Natta går.' : 'Du legger deg. Natta går.');
-  tegnTopp();
+  tegnTopp(); tegnSteder(); lagre();
   if (G().length && Math.random() < 0.6) spor([pick(G()).id]);
   else fortell('Ny morgen. Beskriv kort hvordan morgenen er når spilleren våkner.');
 }
@@ -308,19 +334,22 @@ $('skriv').onsubmit = ev => {
 /* ---------- bilde ---------- */
 $('lagBilde').onclick = async () => {
   if (travel || !bilderPaa) return;
+  const opphold = st;
   settTravel(true); $('igjen').textContent = 'Tar bilde …';
   try {
     const r = await fetch('/api/bilde', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(tilstand('bilde')) });
     const d = await r.json().catch(() => ({}));
+    if (st !== opphold) return;
     if (!r.ok) throw new Error(d.feil || 'Fikk ikke laget bilde.');
     const b = { fra: 'f', bilde: d.url, tekst: `${H().steder[st.sted].navn}, dag ${st.dag + 1}, kl ${klokke()}` };
     st.bilder.push(b); legg(b); tegnBilder();
     $('igjen').textContent = `${d.igjen} bilder igjen i dag`;
-  } catch (e) { feil(e.message); $('igjen').textContent = ''; }
+  } catch (e) { if (st !== opphold) return; feil(feiltekst(e)); $('igjen').textContent = ''; }
   settTravel(false);
 };
 
 /* ---------- meny ---------- */
+function avbryt() { st = null; ko.length = 0; hint = ''; travel = false; $('send').disabled = false; $('igjen').textContent = ''; valgt.gjester = []; }
 $('menyKnapp').onclick = () => {
   const el = $('kjente'); el.innerHTML = '';
   const alle = Object.values(kjente);
@@ -331,12 +360,12 @@ $('menyKnapp').onclick = () => {
 $('hjem').onclick = () => {
   if (!confirm('Reise hjem? Oppholdet avsluttes, men folk du har møtt huskes.')) return;
   st && st.fremmede.forEach(f => husk(f.id));
-  st = null; localStorage.removeItem(LAGRE); $('meny').close(); visOppsett();
+  avbryt(); localStorage.removeItem(LAGRE); $('meny').close(); visOppsett();
 };
 $('glem').onclick = () => {
   if (!confirm('Slette alt lagret spill og alle du har møtt?')) return;
   [LAGRE, KJENTE, 'hyttespillet.meg'].forEach(k => localStorage.removeItem(k));
-  st = null; kjente = {}; $('meny').close(); visOppsett();
+  avbryt(); kjente = {}; $('meny').close(); visOppsett();
 };
 
 vis('inngang');
