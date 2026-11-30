@@ -88,7 +88,7 @@ function visOppsett() {
       b.onclick = () => {
         if (nokkel === 'gjester') {
           const i = valgt.gjester.indexOf(id);
-          if (i >= 0) valgt.gjester.splice(i, 1); else if (valgt.gjester.length < 3) valgt.gjester.push(id);
+          valgt.gjester = i >= 0 ? [] : [id]; // én om gangen
         } else valgt[nokkel] = id;
         merk();
       };
@@ -109,7 +109,7 @@ $('dra').onclick = () => {
   const meg = { navn, om: $('om').value.trim() };
   skrivLs('hyttespillet.meg', meg);
   st = { hytte: valgt.hytte, aarstid: valgt.aarstid, spiller: meg, sted: Object.keys(HYTTER[valgt.hytte].steder)[0],
-    gjester: [...valgt.gjester], borte: [], fremmede: [], logg: [], bilder: [], min: 16 * 60, dag: 0, ild: false, fro: Math.floor(Math.random() * 100000) };
+    gjester: [...valgt.gjester], tur: valgt.gjester.length === 1, borte: [], fremmede: [], logg: [], bilder: [], min: 16 * 60, dag: 0, ild: false, fro: Math.floor(Math.random() * 100000) };
   lagre(); startSpill();
   notat(G().length ? `Dere kommer fram til ${H().navn.toLowerCase()}.` : `Du kommer fram til ${H().navn.toLowerCase()} alene.`);
   if (G().length) spor([G()[0].id]); else fortell(`${st.spiller.navn} kommer fram til hytta alene. Beskriv ankomsten kort: lyset, lufta, hytta.`);
@@ -150,12 +150,12 @@ function tegnHandlinger() {
   const el = $('handlinger'); el.innerHTML = '';
   const inne = !!H().steder[st.sted].inne;
   for (const h of HANDLINGER) {
-    if (h.ovn && !H().steder[st.sted].ovn) continue; if (h.inne && !inne) continue; if (h.ute && inne) continue; if (h.aarstid && h.aarstid !== st.aarstid) continue;
+    if (st.tur && h.moete) continue; if (h.ovn && !H().steder[st.sted].ovn) continue; if (h.inne && !inne) continue; if (h.ute && inne) continue; if (h.aarstid && h.aarstid !== st.aarstid) continue;
     const b = document.createElement('button'); b.textContent = h.tekst; b.disabled = travel;
     b.onclick = () => handling(h); el.append(b);
   }
   // Folk du har møtt før kan du invitere igjen.
-  const kan = Object.values(kjente).filter(k => !G().some(g => g.id === k.id)).slice(0, 4);
+  const kan = st.tur ? [] : Object.values(kjente).filter(k => !G().some(g => g.id === k.id)).slice(0, 4);
   for (const k of kan) {
     const b = document.createElement('button'); b.textContent = `Ring ${k.navn.split(' ')[0]}`; b.disabled = travel;
     b.onclick = () => { kommerTilbake(k.id, `Du ringer ${k.navn}, som sier ja og kommer opp en stund senere.`); };
@@ -214,7 +214,7 @@ function aktuelle() {
 }
 function tilstand(hvem) {
   return { kode, hvem, hytte: st.hytte, aarstid: st.aarstid, sted: st.sted, spiller: st.spiller,
-    gjester: G().map(p => p.id), fremmede: aktuelle(), min: st.min % 1440, dag: st.dag, ild: st.ild,
+    gjester: G().map(p => p.id), fremmede: aktuelle(), min: st.min % 1440, dag: st.dag, ild: st.ild, tur: !!st.tur,
     fro: st.fro, hint: hvem === 'forteller' ? hint : '', logg: st.logg.filter(e => !e.bilde).slice(-60).map(e => ({ fra: e.fra, til: e.til, tekst: e.tekst })) };
 }
 function spor(ids) { ids.forEach(id => { if (!ko.includes(id)) ko.push(id); }); if (!travel) neste(); }
@@ -292,7 +292,7 @@ function tilbyTur(p, k) {
   d.append(' ', b); $('logg').append(d); rull();
 }
 function moete(navn, alder, om) {
-  if (!(alder >= 20) || !navn || G().length >= MAKS_FOLK) return;
+  if (st.tur || !(alder >= 20) || !navn || G().length >= MAKS_FOLK) return; // på tur er dere bare to
   if (Object.values(FIGURER).some(f => f.navn === navn) || G().some(g => g.navn === navn)) return;
   const gammel = Object.values(kjente).find(k => k.navn === navn);
   if (gammel) return kommerTilbake(gammel.id);
@@ -338,7 +338,7 @@ function handling(h) {
   }
   if (h.moete) return moeteSjanse(h.moete);
   if (!G().length || h.id === 'tur' || h.id === 'fisk' || h.id === 'jakt') {
-    if (Math.random() < 0.18) return moeteSjanse(1);
+    if (!st.tur && Math.random() < 0.18) return moeteSjanse(1);
     return fortell(`${st.spiller.navn} ${h.scene}. Fortell kort hva som skjer.`);
   }
   spor([pick(G()).id]);
