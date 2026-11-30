@@ -12,6 +12,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 let st = les(LAGRE, null);
 let kjente = les(KJENTE, {});
 let kode = localStorage.getItem(KODE) || '';
+const MOTORNAVN = { cloudflare: 'Cloudflare', mini: 'Mac mini' };
 let bilderPaa = false, travel = false, hint = '';
 const ko = [];
 
@@ -40,7 +41,7 @@ async function lager(modus, gjor) {
 }
 const bildeCache = new Map();
 async function lagreBilde(dataUrl) {
-  const id = 'b' + Date.now().toString(36);
+  const id = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   bildeCache.set(id, dataUrl);
   let lagret = true;
   try { await lager('readwrite', l => l.put(dataUrl, id)); } catch { lagret = false; } // vises likevel til siden lukkes
@@ -66,7 +67,7 @@ $('inn').onclick = async () => {
     const r = await fetch('/api/status?kode=' + encodeURIComponent(k));
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.ok) throw new Error(d.feil || 'Feil tilgangskode.');
-    kode = k; localStorage.setItem(KODE, k); bilderPaa = !!d.bilder;
+    kode = k; localStorage.setItem(KODE, k); bilderPaa = !!d.bilder; visMotorer(d.motorer || []);
     st ? startSpill() : visOppsett();
   } catch (e) { $('innfeil').textContent = feiltekst(e); }
   $('inn').disabled = false;
@@ -385,20 +386,35 @@ $('skriv').onsubmit = ev => {
 };
 
 /* ---------- bilde ---------- */
+function visMotorer(m) {
+  const el = $('motor'); el.innerHTML = ''; el.hidden = m.length < 2;
+  m.forEach(id => el.append(new Option(MOTORNAVN[id] || id, id)));
+  if (m.length > 1) el.append(new Option('Begge (to bilder)', 'begge'));
+  const sist = localStorage.getItem('hyttespillet.motor');
+  if ([...el.options].some(o => o.value === sist)) el.value = sist;
+}
+$('motor').onchange = () => { try { localStorage.setItem('hyttespillet.motor', $('motor').value); } catch {} };
 $('lagBilde').onclick = async () => {
   if (travel || !bilderPaa) return;
   const opphold = st;
-  settTravel(true); $('igjen').textContent = 'Tar bilde …';
+  settTravel(true); $('igjen').textContent = $('motor').value === 'begge' ? 'Tar to bilder …' : 'Tar bilde …';
+  const hvor = `${H().steder[st.sted].navn}, dag ${st.dag + 1}, kl ${klokke()}`;
   try {
-    const r = await fetch('/api/bilde', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(tilstand('bilde')) });
+    const r = await fetch('/api/bilde', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...tilstand('bilde'), motor: $('motor').value }) });
     const d = await r.json().catch(() => ({}));
     if (st !== opphold) return;
     if (!r.ok) throw new Error(d.feil || 'Fikk ikke laget bilde.');
-    const { id, lagret } = await lagreBilde(d.url);
-    if (st !== opphold) return;
-    const b = { fra: 'f', bilde: id, tekst: `${H().steder[st.sted].navn}, dag ${st.dag + 1}, kl ${klokke()}` };
-    st.bilder.push(b); legg(b); tegnBilder();
-    $('igjen').textContent = `${d.igjen} bilder igjen i dag${lagret ? '' : '. Nettleseren fikk ikke lagret bildet, så last det ned hvis du vil beholde det.'}`;
+    let alleLagret = true;
+    for (const x of d.bilder) {
+      if (!x.url) { feil(`${MOTORNAVN[x.motor] || x.motor}: ${x.feil}`); continue; }
+      const { id, lagret } = await lagreBilde(x.url);
+      if (st !== opphold) return;
+      alleLagret &&= lagret;
+      const b = { fra: 'f', bilde: id, tekst: `${hvor} · ${MOTORNAVN[x.motor] || x.motor}` };
+      st.bilder.push(b); legg(b);
+    }
+    tegnBilder();
+    $('igjen').textContent = `${d.igjen} bilder igjen i dag${alleLagret ? '' : '. Nettleseren fikk ikke lagret alt, så last ned det du vil beholde.'}`;
   } catch (e) { if (st !== opphold) return; feil(feiltekst(e)); $('igjen').textContent = ''; }
   settTravel(false);
 };

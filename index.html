@@ -27,7 +27,7 @@
     <p id="innfeil" class="feil"></p>
     <details class="smaa">
       <summary>Personvern og regler</summary>
-      <p>Det du skriver, lagres bare i denne nettleseren. For å lage svarene sendes de siste linjene i samtalen til en språkmodell hos Anthropic, og når du tar et bilde, lages det hos Cloudflare og sjekkes av språkmodellen. Bildene lagres også bare i denne nettleseren. Ingen samtaler lagres på hytta sin server; bare antall svar og bilder per kode per dag telles. Alle figurer er oppdiktede voksne. Spillet har ikke seksuelt innhold, hets eller vold utover lovlig jakt og fiske.</p>
+      <p>Det du skriver, lagres bare i denne nettleseren. For å lage svarene sendes de siste linjene i samtalen til en språkmodell hos Anthropic, og når du tar et bilde, skriver språkmodellen en beskrivelse av øyeblikket. Bildet lages hos Cloudflare eller på en privat Mac hos den som driver siden, og sjekkes av språkmodellen. Macen lagrer ikke beskrivelsen, og bildet slettes der når det er sendt. Bildene lagres også bare i denne nettleseren. Ingen samtaler lagres på hytta sin server; bare antall svar og bilder per kode per dag telles. Alle figurer er oppdiktede voksne. Spillet har ikke seksuelt innhold, hets eller vold utover lovlig jakt og fiske.</p>
     </details>
   </div>
 </section>
@@ -72,7 +72,7 @@
     <input id="tekst" autocomplete="off" placeholder="Si noe, eller beskriv hva du gjør …">
     <button id="send" class="hoved">Send</button>
   </form>
-  <div class="fot smaa"><button id="lagBilde" class="lett">📷 Ta bilde</button> <span id="igjen"></span></div>
+  <div class="fot smaa"><button id="lagBilde" class="lett">📷 Ta bilde</button> <select id="motor" title="Hvem skal lage bildet?" hidden></select> <span id="igjen"></span></div>
 </section>
 
 <dialog id="meny">

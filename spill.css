@@ -72,10 +72,10 @@ details { margin-top: 18px; }
 .skriv { display: flex; gap: 8px; padding: 8px 16px; }
 .skriv select { max-width: 34%; }
 .skriv input { flex: 1; min-width: 0; }
-.fot { padding: 0 16px 12px; display: flex; gap: 10px; align-items: center; }
+.fot { padding: 0 16px 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 dialog { background: var(--kort); color: var(--tekst); border: 1px solid var(--linje); border-radius: 14px; max-width: min(720px, 92vw); }
 dialog::backdrop { background: #000a; }
-#visBilde { max-width: 100%; border-radius: 8px; }
+#visBilde { display: block; margin: 0 auto; max-width: 100%; max-height: 65vh; border-radius: 8px; }
 @media (max-width: 600px) {
   .rad2 { grid-template-columns: 1fr; }
   .smaavalg { grid-template-columns: repeat(2, 1fr); }

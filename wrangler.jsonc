@@ -11,6 +11,6 @@
   },
   "ai": { "binding": "AI" },
   "ratelimits": [{ "name": "FART", "namespace_id": "1001", "simple": { "limit": 40, "period": 60 } }],
-  "durable_objects": { "bindings": [{ "name": "KVOTE", "class_name": "Kvote" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Kvote"] }]
+  "durable_objects": { "bindings": [{ "name": "KVOTE", "class_name": "Kvote" }, { "name": "MINI", "class_name": "Mini" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Kvote"] }, { "tag": "v2", "new_sqlite_classes": ["Mini"] }]
 }

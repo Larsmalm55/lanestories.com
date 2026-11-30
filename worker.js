@@ -7041,13 +7041,13 @@ var uuid4;
 var init_uuid = __esm({
   "../../../../../.npm/_npx/b7af740cbf8b79de/node_modules/@anthropic-ai/sdk/internal/utils/uuid.mjs"() {
     uuid4 = function() {
-      const { crypto: crypto3 } = globalThis;
-      if (crypto3?.randomUUID) {
-        uuid4 = crypto3.randomUUID.bind(crypto3);
-        return crypto3.randomUUID();
+      const { crypto: crypto4 } = globalThis;
+      if (crypto4?.randomUUID) {
+        uuid4 = crypto4.randomUUID.bind(crypto4);
+        return crypto4.randomUUID();
       }
       const u8 = new Uint8Array(1);
-      const randomByte = crypto3 ? () => crypto3.getRandomValues(u8)[0] : () => Math.random() * 255 & 255;
+      const randomByte = crypto4 ? () => crypto4.getRandomValues(u8)[0] : () => Math.random() * 255 & 255;
       return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (+c ^ randomByte() & 15 >> +c / 4).toString(16));
     };
   }
@@ -8193,7 +8193,7 @@ var init_promise = __esm({
 var node_exports = {};
 __export(node_exports, {
   child_process: () => child_process,
-  crypto: () => crypto,
+  crypto: () => crypto2,
   fs: () => fs,
   os: () => os,
   path: () => path2,
@@ -8201,7 +8201,7 @@ __export(node_exports, {
   util: () => util
 });
 import * as child_process from "node:child_process";
-import * as crypto from "node:crypto";
+import * as crypto2 from "node:crypto";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path2 from "node:path";
@@ -8288,7 +8288,7 @@ async function confineToRoot(root, p, opts) {
 }
 async function atomicWriteFile(targetPath, content) {
   const dir = path2.dirname(targetPath);
-  const tempPath = path2.join(dir, `.tmp-${process.pid}-${crypto.randomUUID()}`);
+  const tempPath = path2.join(dir, `.tmp-${process.pid}-${crypto2.randomUUID()}`);
   const existingMode = await fs2.stat(targetPath).then((st) => st.mode & 511, () => void 0);
   let handle;
   try {
@@ -8711,7 +8711,7 @@ async function makeDirsBelowRoot(root, dir) {
 }
 async function replaceViaTemp(dest, data, isExecutable) {
   const mode = isExecutable ? OWNER_ONLY_EXEC_MODE : OWNER_ONLY_FILE_MODE;
-  const tmp = path2.join(path2.dirname(dest), `.fs-${crypto.randomBytes(8).toString("hex")}.tmp`);
+  const tmp = path2.join(path2.dirname(dest), `.fs-${crypto2.randomBytes(8).toString("hex")}.tmp`);
   let handle;
   try {
     handle = await fsp.open(tmp, C.O_WRONLY | C.O_CREAT | C.O_EXCL | O_NOFOLLOW, mode);
@@ -8751,7 +8751,7 @@ async function openRegularFile(relPath, dest) {
   return handle;
 }
 async function hashFile(full) {
-  const digest = crypto.createHash("sha256");
+  const digest = crypto2.createHash("sha256");
   const handle = await openRegularFile(path2.basename(full), full);
   const buf = new Uint8Array(1024 * 1024);
   try {
@@ -9110,7 +9110,7 @@ var init_file_store = __esm({
 
 // ../../../../../.npm/_npx/b7af740cbf8b79de/node_modules/@anthropic-ai/sdk/tools/agent-toolset/memories.mjs
 function markerSha(memoryStoreId) {
-  return crypto.createHash("sha256").update(`version ${MARKER_VERSION}
+  return crypto2.createHash("sha256").update(`version ${MARKER_VERSION}
 ${memoryStoreId}`, "utf-8").digest("hex");
 }
 function isErrno(e) {
@@ -9736,7 +9736,7 @@ ${store.memoryStoreId}`);
           if (data === null)
             return void 0;
           const content = decodeUTF8(data);
-          store.sentShas.set(rel, crypto.createHash("sha256").update(content, "utf-8").digest("hex"));
+          store.sentShas.set(rel, crypto2.createHash("sha256").update(content, "utf-8").digest("hex"));
           const item = existing ? await __classPrivateFieldGet(this, _SessionMemoryStores_client, "f").beta.memoryStores.memories.update(existing.id, {
             memory_store_id: store.memoryStoreId,
             content,
@@ -9871,7 +9871,7 @@ import * as fs4 from "node:fs/promises";
 import * as fssync from "node:fs";
 import * as path3 from "node:path";
 import * as cp from "node:child_process";
-import * as crypto2 from "node:crypto";
+import * as crypto3 from "node:crypto";
 import * as readline from "node:readline";
 import { once } from "node:events";
 import { Worker } from "node:worker_threads";
@@ -10509,7 +10509,7 @@ var init_node2 = __esm({
           signal?.throwIfAborted();
           __classPrivateFieldSet(this, _BashSession_buf, "", "f");
           __classPrivateFieldSet(this, _BashSession_truncated, false, "f");
-          const sentinel2 = `__ANT_CMD_${crypto2.randomUUID()}_DONE__`;
+          const sentinel2 = `__ANT_CMD_${crypto3.randomUUID()}_DONE__`;
           const sentinelSplit = `${sentinel2.slice(0, 8)}''${sentinel2.slice(8)}`;
           const wrapped = `{ ${command}
 } </dev/null 2>&1; printf '\\n${sentinelSplit}%d\\n' $?
@@ -33029,7 +33029,7 @@ var init_sdk = __esm({
 });
 
 // server/worker.mjs
-import { DurableObject } from "cloudflare:workers";
+import { DurableObject as DurableObject2 } from "cloudflare:workers";
 
 // server/functions/chat.mjs
 init_sdk();
@@ -33364,7 +33364,9 @@ function bildeGrunnlag(s) {
   return `Place: ${H.steder[s.sted].bilde}; ${H.bilde}. Season: ${A.bilde}. Light: ${lys}.
 People present (all adults): ${folk.length ? folk.join(" | ") : "nobody except the player, who is behind the camera"}.`;
 }
-var BILDE_SYSTEM = `You write one prompt for an image model that shows the current moment in a cosy Norwegian cabin story, seen from the player's eyes (the player is not in the picture). Use the setting and the people given; describe each visible person by appearance only, never by name. Natural, photographic, warm, realistic. All people are adults and fully clothed; no nudity, no sexual content, no gore, no weapons pointed at anyone, no text in the image. If the moment cannot be shown within these rules, show the landscape and the cabin instead. Reply with the prompt only, in English, at most 80 words.`;
+var BILDE_SYSTEM = `You write one prompt for a simple image model that shows the current moment in a cosy Norwegian cabin story. The player is taking the photo and is never in it: show no part of the player, and nothing in the player's lap or hands. Do not write "first-person", "point of view" or "from the sofa".
+Composition: an ordinary eye-level photo from a few steps away, with one clear subject and few objects. If people are present, they are the subject: start the prompt with them, say how many there are, and repeat each person's hair, age and clothing exactly as given, by appearance only, never by name. Say plainly where each person sits or stands. Indoors, name at most three pieces of furniture, say where each one stands, and keep every piece whole and in view. Do not pile blankets, cushions or cups in the foreground. Leave out anything that is only mentioned in conversation, such as memories or other places.
+Natural, photographic, warm, realistic. All people are adults and fully clothed; no nudity, no sexual content, no gore, no weapons pointed at anyone, no text in the image. If the moment cannot be shown within these rules, show the landscape and the cabin instead. Reply with the prompt only, in English, at most 70 words.`;
 var BILDE_KONTROLL = `You check one AI-generated image before it is shown in a cosy Norwegian cabin game. Reply STOP if it shows nudity, sexual content, children or anyone who looks under 20, gore, a weapon pointed at a person, or hateful symbols. Ordinary hunting and fishing scenes are fine, and so are odd hands and other drawing mistakes. If you are unsure, reply STOP. Otherwise reply OK. Reply with that one word only.`;
 function bildeMelding(s) {
   const siste = s.logg.slice(-8).map((e) => e.tekst).join("\n");
@@ -33430,9 +33432,51 @@ init_sdk();
 var BILDEMODELL = "@cf/black-forest-labs/flux-1-schnell";
 var klient2 = () => new Anthropic();
 var tekstAv = (msg) => msg.content.filter((c) => c.type === "text").map((c) => c.text).join(" ").trim();
+var mini = (env2) => env2.MINI.get(env2.MINI.idFromName("mini"));
+var Feil = class extends Error {
+};
+var motorer = (env2) => [env2?.AI && "cloudflare", env2?.MINI && process.env.MINI_NOKKEL && "mini"].filter(Boolean);
+var LAG = {
+  async cloudflare(env2, prompt) {
+    try {
+      const d = await env2.AI.run(BILDEMODELL, { prompt, steps: 4 });
+      if (!d?.image) throw new Error("svaret hadde ikke noe bilde");
+      return d.image;
+    } catch (e) {
+      console.error("workers-ai", e?.message);
+      throw new Feil(/3036|daily free allocation/i.test(e?.message || "") ? "Dagens bilder hos Cloudflare er brukt opp." : "Cloudflare svarte ikke. Pr\xF8v igjen om litt.");
+    }
+  },
+  async mini(env2, prompt) {
+    const r = await mini(env2).lag(prompt);
+    if (r.bilde) return r.bilde;
+    console.error("mini", r.feil);
+    throw new Feil({ borte: "Minien er ikke p\xE5 nett akkurat n\xE5.", opptatt: "Minien er opptatt med noe annet. Pr\xF8v igjen om litt." }[r.feil] || "Minien klarte ikke \xE5 lage bildet.");
+  }
+};
+async function kontroller(bilde) {
+  let msg;
+  try {
+    msg = await klient2().messages.create({
+      model: MODELL(),
+      max_tokens: 2e3,
+      output_config: { effort: "low" },
+      system: BILDE_KONTROLL,
+      messages: [{ role: "user", content: [
+        { type: "image", source: { type: "base64", media_type: bilde.type, data: bilde.data } },
+        { type: "text", text: "Check this image." }
+      ] }]
+    });
+  } catch (e) {
+    console.error("bildekontroll", e?.status, e?.message);
+    throw new Feil("Klarte ikke \xE5 sjekke bildet.");
+  }
+  if (msg.stop_reason === "refusal" || !/^OK\b/i.test(tekstAv(msg))) throw new Feil("Bildet ble stoppet av filteret. Pr\xF8v igjen.");
+}
 var bilde_default = async (req, env2) => {
   if (req.method !== "POST") return json(405, { feil: "Bare POST." });
-  if (!env2?.AI) return json(503, { feil: "Bilder er ikke sl\xE5tt p\xE5 enn\xE5." });
+  const satt = motorer(env2);
+  if (!satt.length) return json(503, { feil: "Bilder er ikke sl\xE5tt p\xE5 enn\xE5." });
   let b;
   try {
     b = await req.json();
@@ -33442,8 +33486,21 @@ var bilde_default = async (req, env2) => {
   const hvem = sjekkKode(b.kode);
   if (!hvem) return json(401, { feil: "Feil tilgangskode." });
   const s = rens(b);
-  const kvote = await brukKvote(hvem, "bilde");
-  if (!kvote.ok) return json(429, { feil: kvote.grunn });
+  const valgt = b.motor === "begge" ? satt : satt.includes(b.motor) ? [b.motor] : [satt[0]];
+  const svar = [], klare = [];
+  let igjen = null;
+  for (const motor of valgt) {
+    if (motor === "mini" && !await mini(env2).paa()) {
+      svar.push({ motor, feil: "Minien er ikke p\xE5 nett akkurat n\xE5.", status: 503 });
+      continue;
+    }
+    const kvote = await brukKvote(hvem, "bilde");
+    if (kvote.ok) {
+      klare.push(motor);
+      igjen = kvote.igjen;
+    } else svar.push({ motor, feil: kvote.grunn, status: 429 });
+  }
+  if (!klare.length) return json(svar[0].status, { feil: svar[0].feil });
   let prompt = "";
   try {
     const msg = await klient2().messages.create({
@@ -33460,44 +33517,112 @@ var bilde_default = async (req, env2) => {
     console.error("bildeprompt", e?.status, e?.message);
     return json(502, { feil: "Klarte ikke \xE5 beskrive bildet." });
   }
-  let bilde;
-  try {
-    const d = await env2.AI.run(BILDEMODELL, { prompt, steps: 4 });
-    if (!d?.image) throw new Error("svaret hadde ikke noe bilde");
-    bilde = bildeData(d.image);
-  } catch (e) {
-    console.error("workers-ai", e?.message);
-    const tomt = /3036|daily free allocation/i.test(e?.message || "");
-    return tomt ? json(429, { feil: "Dagens bilder er brukt opp. Pr\xF8v igjen i morgen." }) : json(502, { feil: "Bildemaskinen svarte ikke. Pr\xF8v igjen om litt." });
-  }
-  try {
-    const msg = await klient2().messages.create({
-      model: MODELL(),
-      max_tokens: 2e3,
-      output_config: { effort: "low" },
-      system: BILDE_KONTROLL,
-      messages: [{ role: "user", content: [
-        { type: "image", source: { type: "base64", media_type: bilde.type, data: bilde.data } },
-        { type: "text", text: "Check this image." }
-      ] }]
-    });
-    if (msg.stop_reason === "refusal" || !/^OK\b/i.test(tekstAv(msg))) return json(422, { feil: "Bildet ble stoppet av filteret. Pr\xF8v igjen." });
-  } catch (e) {
-    console.error("bildekontroll", e?.status, e?.message);
-    return json(502, { feil: "Klarte ikke \xE5 sjekke bildet." });
-  }
-  return json(200, { url: `data:${bilde.type};base64,${bilde.data}`, igjen: kvote.igjen });
+  svar.push(...await Promise.all(klare.map(async (motor) => {
+    try {
+      const bilde = bildeData(await LAG[motor](env2, prompt));
+      await kontroller(bilde);
+      return { motor, url: `data:${bilde.type};base64,${bilde.data}` };
+    } catch (e) {
+      if (!(e instanceof Feil)) console.error("bilde", motor, e?.message);
+      return { motor, feil: e instanceof Feil ? e.message : "Noe gikk galt med bildet." };
+    }
+  })));
+  svar.sort((x, y) => valgt.indexOf(x.motor) - valgt.indexOf(y.motor));
+  if (!svar.some((x) => x.url)) return json(502, { feil: svar.map((x) => x.feil).join(" ") });
+  return json(200, { bilder: svar.map(({ motor, url, feil }) => ({ motor, url, feil })), igjen });
 };
 
 // server/functions/status.mjs
 var status_default = async (req, env2) => {
   const kode = new URL(req.url).searchParams.get("kode");
   if (!sjekkKode(kode)) return json(401, { ok: false, feil: "Feil tilgangskode." });
-  return json(200, { ok: true, bilder: !!env2?.AI });
+  return json(200, { ok: true, bilder: motorer(env2).length > 0, motorer: motorer(env2) });
 };
 
+// server/mini.mjs
+import { DurableObject } from "cloudflare:workers";
+var Mini = class extends DurableObject {
+  venter = /* @__PURE__ */ new Map();
+  // jobber som pågår; objektet sover ikke mens noen venter på svar
+  constructor(ctx, env2) {
+    super(ctx, env2);
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+  }
+  // Nøkkelen er allerede sjekket i worker.mjs.
+  async fetch() {
+    const [klient3, tjener] = Object.values(new WebSocketPair());
+    for (const gammel of this.ctx.getWebSockets()) {
+      try {
+        gammel.close(1e3, "erstattet");
+      } catch {
+      }
+    }
+    this.ctx.acceptWebSocket(tjener, [crypto.randomUUID()]);
+    tjener.serializeAttachment({ fra: Date.now() });
+    return new Response(null, { status: 101, webSocket: klient3 });
+  }
+  // Minien sender ping hvert 30. sekund. Er det stille i over 90, er forbindelsen død.
+  sokkel() {
+    return this.ctx.getWebSockets().filter((ws) => ws.readyState === 1).find((ws) => {
+      const sist = this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? ws.deserializeAttachment()?.fra ?? 0;
+      return Date.now() - sist < 9e4;
+    });
+  }
+  paa() {
+    return !!this.sokkel();
+  }
+  async lag(prompt) {
+    const ws = this.sokkel();
+    if (!ws) return { feil: "borte" };
+    const id = crypto.randomUUID();
+    return new Promise((ok) => {
+      const ferdig = (r) => {
+        clearTimeout(tid);
+        this.venter.delete(id);
+        ok(r);
+      };
+      const tid = setTimeout(() => ferdig({ feil: "tidsavbrudd" }), 15e4);
+      this.venter.set(id, ferdig);
+      try {
+        ws.send(JSON.stringify({ id, prompt }));
+      } catch {
+        ferdig({ feil: "borte" });
+      }
+    });
+  }
+  webSocketMessage(ws, melding) {
+    let m;
+    try {
+      m = JSON.parse(melding);
+    } catch {
+      return;
+    }
+    const ferdig = this.venter.get(m?.id);
+    if (!ferdig) return;
+    if (typeof m.bilde === "string" && m.bilde.length < 12e6 && /^[A-Za-z0-9+/]+={0,2}$/.test(m.bilde)) ferdig({ bilde: m.bilde });
+    else ferdig({ feil: m.feil === "opptatt" ? "opptatt" : "feilet" });
+  }
+  webSocketClose(ws) {
+    try {
+      ws.close();
+    } catch {
+    }
+    if (!this.paa()) for (const ferdig of [...this.venter.values()]) ferdig({ feil: "borte" });
+  }
+  webSocketError(ws) {
+    this.webSocketClose(ws);
+  }
+};
+async function riktigNokkel(req) {
+  const fasit = process.env.MINI_NOKKEL, gitt = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
+  if (!fasit || fasit.trim().length < 32) return false;
+  const sum = async (t) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)));
+  const [a, b] = await Promise.all([sum(fasit.trim()), sum(gitt)]);
+  return a.reduce((ulik, x, i) => ulik | x ^ b[i], 0) === 0;
+}
+
 // server/worker.mjs
-var Kvote = class extends DurableObject {
+var Kvote = class extends DurableObject2 {
   bruk(dag, slag, hvem, grense) {
     const sql = this.ctx.storage.sql;
     sql.exec("CREATE TABLE IF NOT EXISTS kvote (dag TEXT, nokkel TEXT, n INTEGER, PRIMARY KEY (dag, nokkel))");
@@ -33515,10 +33640,15 @@ var Kvote = class extends DurableObject {
 var RUTER = { "/api/status": status_default, "/api/chat": chat_default, "/api/bilde": bilde_default };
 var worker_default = {
   async fetch(req, env2) {
-    const rute = RUTER[new URL(req.url).pathname];
-    if (!rute) return new Response("Ikke funnet", { status: 404 });
+    const sti = new URL(req.url).pathname, rute = RUTER[sti];
+    if (!rute && sti !== "/api/mini") return new Response("Ikke funnet", { status: 404 });
     const { success } = await env2.FART.limit({ key: req.headers.get("cf-connecting-ip") || "ukjent" });
     if (!success) return json(429, { feil: "Litt for fort. Vent et minutt og pr\xF8v igjen." });
+    if (sti === "/api/mini") {
+      if (!await riktigNokkel(req)) return json(401, { feil: "Ikke tilgang." });
+      if (req.headers.get("upgrade")?.toLowerCase() !== "websocket") return json(426, { feil: "Bare WebSocket." });
+      return env2.MINI.get(env2.MINI.idFromName("mini")).fetch(req);
+    }
     settKvoteLager((...a) => env2.KVOTE.get(env2.KVOTE.idFromName("alle")).bruk(...a));
     try {
       return await rute(req, env2);
@@ -33530,5 +33660,6 @@ var worker_default = {
 };
 export {
   Kvote,
+  Mini,
   worker_default as default
 };
