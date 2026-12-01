@@ -116,7 +116,14 @@ $('dra').onclick = () => {
 };
 
 /* ---------- spillet ---------- */
-function startSpill() { st.fro ??= Math.floor(Math.random() * 100000); vis('spill'); tegnAlt(); }
+function startSpill() {
+  st.fro ??= Math.floor(Math.random() * 100000);
+  if (st.besok == null) { // opphold fra før fotografen kom: samtalen etter siste flytting regnes som dette besøket
+    const i = st.logg.findLastIndex(e => e.fra === 's' && /^(Dere|Du) går (sammen )?til /.test(e.tekst));
+    st.logg.forEach((e, j) => { e.besok = j >= i ? 1 : 0; });
+    st.besok = 1;
+  }
+  vis('spill'); tegnAlt(); }
 function tegnAlt() { tegnTopp(); tegnSteder(); tegnGjester(); tegnHandlinger(); tegnTil(); tegnLogg(); tegnBilder(); }
 function tegnTopp() {
   const A = AARSTIDER[st.aarstid];
@@ -176,16 +183,32 @@ const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', 
 const fmt = t => esc(t).replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
 function boble(e) {
   const d = document.createElement('div');
+  if (e.foto) { d.className = 'm f foto'; d.innerHTML = fotoNotat(e.foto); return d; }
   const p = person(e.fra);
   d.className = 'm ' + (e.fra === 'u' ? 'u' : e.fra === 'f' ? 'f' : e.fra === 's' ? 's' : e.fra === 'feil' ? 'feil' : 'p');
-  if (e.bilde) { d.className = 'm f'; const i = document.createElement('img'); i.alt = e.tekst || ''; i.onload = rull; i.onclick = () => visBilde(e); settBilde(i, e.bilde); d.append(i); return d; }
+  if (e.bilde) { d.className = 'm f' + (e.valgt ? ' valgtBilde' : ''); const i = document.createElement('img'); i.alt = e.tekst || ''; i.onload = rull; i.onclick = () => visBilde(e); settBilde(i, e.bilde); d.append(i); if (e.tekst) { const t = document.createElement('div'); t.className = 'smaa'; t.textContent = e.tekst; d.append(t); } return d; }
   const navn = e.fra === 'u' ? '' : p && e.fra !== 'f' && e.fra !== 's' ? `<b>${esc(p.navn)}</b>` : '';
   d.innerHTML = navn + fmt(e.tekst);
   return d;
 }
+// Fotografens notat: hva som ble forstått, planen med KB-rådene og sjekken av bildene.
+const ul = a => `<ul>${(a || []).map(x => `<li>${x}</li>`).join('')}</ul>`;
+const tekstAv = x => esc(typeof x === 'string' ? x : Object.values(x || {}).join(': '));
+function fotoNotat({ forstaaelse: f, plan: p, prompt, prompt2, rettefeil, sekunder, skjult, feil: feilene }) {
+  const rad = (n, v) => v || v === 0 ? `<p><strong>${n}:</strong> ${tekstAv(v)}</p>` : '';
+  return `<b>Fotografens notat</b>
+<details><summary>1. Hva fotografen forsto</summary>${rad('Tema', f.tema)}${rad('Kjernen', f.kjerne)}${rad('Stemning', f.stemning)}${rad('Skjer nå', f.skjer_naa)}${rad('Har på seg nå', f.naa_paa_seg)}${rad('Brukt', `innlegg ${f.fra}–${f.antall} på dette stedet`)}
+<strong>Dette snakket dere om:</strong>${ul(f.punkter.map(tekstAv))}<strong>Finnes her nå:</strong>${ul(f.finnes.map(tekstAv))}${f.bare_fortalt.length ? `<strong>Bare fortalt:</strong>${ul(f.bare_fortalt.map(tekstAv))}` : ''}</details>
+<details><summary>2. Planen for bildet</summary>${rad('Bildet', p.kort)}${rad('Følelse', p.foelelse)}${rad('Utsnitt', p.utsnitt)}${rad('Hovedmotiv', p.hovedmotiv)}${rad('Klær', p.klaer)}${rad('Form', p.form)}${p.x != null ? rad('Plassering', `${p.x} % fra venstre`) : ''}${rad('Hvorfor', p.hvorfor)}${rad('Ståsted', p.staasted)}${rad('Blikk', p.blikk)}${p.roller.length ? `<strong>Det andre i bildet:</strong>${ul(p.roller.map(tekstAv))}` : ''}${rad('Lag', p.lag)}${rad('Lys', p.lys)}${rad('Øyets vei', p.oeyets_vei)}
+<strong>Slik er samtalen med:</strong>${ul(p.samtalen.map(x => `${esc(x.punkt || '')} → ${esc(x.i_bildet || '')}`))}${p.utelatt.length ? `<strong>Utelatt med vilje:</strong>${ul(p.utelatt.map(tekstAv))}` : ''}</details>
+<details><summary>3. Råd fra KB-en (${p.raad.length} av ${p.kbAntall})</summary>${ul(p.raad.map(r => `<strong>${esc(r.navn)}</strong><br>${esc(r.hvorfor || '')} <small>${esc(r.id)}</small>`))}${p.ukjente ? `<p>${p.ukjente} råd fantes ikke i KB-en og ble fjernet.</p>` : ''}</details>
+<details><summary>4. Teksten generatoren fikk</summary><p>${esc(prompt)}</p>${prompt2 ? `<p><strong>Nytt forsøk:</strong> ${esc(prompt2)}</p>` : ''}</details>
+<p class="smaa">${sekunder} sekunder.${prompt2 ? ' Ingen av de tre første var gode nok, så fotografen prøvde én gang til.' : ''}${rettefeil ? ' Det nye forsøket feilet: ' + esc(rettefeil) : ''}${skjult ? ` ${skjult} bilde(r) ble ikke vist fordi kontrollen stoppet dem eller ikke svarte.` : ''}${feilene?.length ? ' ' + feilene.map(esc).join(' ') : ''}</p>`;
+}
+const kontrollTekst = k => `Plassering ${k.plassering}/2${k.x != null ? ` (${k.x} % fra venstre)` : ''}, situasjon ${k.situasjon}/2, ro ${k.ro}/2, stemning ${k.stemning}/2. ${k.kommentar || ''}`;
 function tegnLogg() { const el = $('logg'); el.innerHTML = ''; st.logg.forEach(e => el.append(boble(e))); rull(); }
 const rull = () => { const el = $('logg'); el.scrollTop = el.scrollHeight; };
-function legg(e) { st.logg.push(e); if (st.logg.length > MAKS_LOGG) st.logg.splice(0, st.logg.length - MAKS_LOGG); $('logg').append(boble(e)); rull(); lagre(); }
+function legg(e) { e.besok = st.besok || 0; st.logg.push(e); if (st.logg.length > MAKS_LOGG) st.logg.splice(0, st.logg.length - MAKS_LOGG); $('logg').append(boble(e)); rull(); lagre(); }
 const notat = tekst => legg({ fra: 's', tekst });
 function feil(tekst, igjen) {
   const d = boble({ fra: 'feil', tekst });
@@ -215,7 +238,7 @@ function aktuelle() {
 function tilstand(hvem) {
   return { kode, hvem, hytte: st.hytte, aarstid: st.aarstid, sted: st.sted, spiller: st.spiller,
     gjester: G().map(p => p.id), fremmede: aktuelle(), min: st.min % 1440, dag: st.dag, ild: st.ild, tur: !!st.tur,
-    fro: st.fro, hint: hvem === 'forteller' ? hint : '', logg: st.logg.filter(e => !e.bilde).slice(-60).map(e => ({ fra: e.fra, til: e.til, tekst: e.tekst })) };
+    fro: st.fro, hint: hvem === 'forteller' ? hint : '', logg: st.logg.filter(e => !e.bilde && !e.foto && (hvem !== 'bilde' || (e.besok || 0) === (st.besok || 0))).slice(hvem === 'bilde' ? -400 : -60).map(e => ({ fra: e.fra, til: e.til, tekst: e.tekst })) };
 }
 function spor(ids) { ids.forEach(id => { if (!ko.includes(id)) ko.push(id); }); if (!travel) neste(); }
 function fortell(h) { if (h) hint = h; spor(['forteller']); }
@@ -288,7 +311,7 @@ function tilbyTur(p, k) {
   const d = boble({ fra: 's', tekst: `${p.navn.split(' ')[0]} vil gjerne gå til ${H().steder[k].navn.toLowerCase()}.` });
   d.classList.add('tilbud');
   const b = document.createElement('button'); b.type = 'button'; b.className = 'lett'; b.textContent = 'Bli med';
-  b.onclick = () => { if (travel) return; fjernTilbud(); notat(`Dere går sammen til ${H().steder[k].navn.toLowerCase()}.`); tid(5); gaaTil(k, true); };
+  b.onclick = () => { if (travel) return; fjernTilbud(); tid(5); gaaTil(k, true); notat(`Dere går sammen til ${H().steder[k].navn.toLowerCase()}.`); };
   d.append(' ', b); $('logg').append(d); rull();
 }
 function moete(navn, alder, om) {
@@ -355,15 +378,17 @@ function sov() {
   st.fremmede.filter(f => G().some(g => g.id === f.id)).forEach(f => husk(f.id));
   if (st.min >= 5 * 60) st.dag++;
   st.min = 7 * 60 + 30; st.ild = false;
-  st.sted = Object.keys(H().steder).find(k => H().steder[k].ovn);
+  st.sted = Object.keys(H().steder).find(k => H().steder[k].ovn); nyttBesok();
   notat(G().length ? 'Dere legger dere. Natta går.' : 'Du legger deg. Natta går.');
   tegnTopp(); tegnSteder(); lagre();
   if (G().length && Math.random() < 0.6) spor([pick(G()).id]);
   else fortell('Ny morgen. Beskriv kort hvordan morgenen er når spilleren våkner.');
 }
+// Hvert besøk på et sted får sitt nummer, så bildet bare bruker samtalen herfra (også når dere kommer tilbake senere).
+const nyttBesok = () => { st.besok = (st.besok || 0) + 1; };
 function gaaTil(id, stille) {
   fjernTilbud();
-  st.sted = id;
+  st.sted = id; nyttBesok();
   if (!stille) { tid(['fjellet', 'lia', 'aasen', 'sjoen', 'myra'].includes(id) ? 40 : 5); notat(G().length ? `Dere går til ${H().steder[id].navn.toLowerCase()}.` : `Du går til ${H().steder[id].navn.toLowerCase()}.`); }
   tegnTopp(); tegnSteder(); tegnHandlinger(); lagre();
   if (!stille) G().length ? spor([pick(G()).id]) : fortell(`${st.spiller.navn} har nettopp kommet ${H().steder[id].ved}. Beskriv kort hva som er her.`);
@@ -389,7 +414,7 @@ $('skriv').onsubmit = ev => {
 function visMotorer(m) {
   const el = $('motor'); el.innerHTML = ''; el.hidden = m.length < 2;
   m.forEach(id => el.append(new Option(MOTORNAVN[id] || id, id)));
-  if (m.length > 1) el.append(new Option('Begge (to bilder)', 'begge'));
+  if (m.length > 1) el.append(new Option('Begge (fire bilder)', 'begge'));
   const sist = localStorage.getItem('hyttespillet.motor');
   if ([...el.options].some(o => o.value === sist)) el.value = sist;
 }
@@ -397,24 +422,41 @@ $('motor').onchange = () => { try { localStorage.setItem('hyttespillet.motor', $
 $('lagBilde').onclick = async () => {
   if (travel || !bilderPaa) return;
   const opphold = st;
-  settTravel(true); $('igjen').textContent = $('motor').value === 'begge' ? 'Tar to bilder …' : 'Tar bilde …';
+  settTravel(true); $('igjen').textContent = 'Fotografen gjør seg klar. Det tar vanligvis 2–3 minutter …';
   const hvor = `${H().steder[st.sted].navn}, dag ${st.dag + 1}, kl ${klokke()}`;
   try {
-    const r = await fetch('/api/bilde', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...tilstand('bilde'), motor: $('motor').value }) });
-    const d = await r.json().catch(() => ({}));
+    const r = await fetch('/api/bilde', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...tilstand('bilde'), tidligere: st.fotoplaner || [], motor: $('motor').value }) });
+    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.feil || 'Fikk ikke laget bilde.'); }
+    const rd = r.body.getReader(), dec = new TextDecoder(), bilder = []; let buf = '', notatet = null, slutt = null;
+    for (;;) {
+      const { done, value } = await rd.read(); if (done) break;
+      if (st !== opphold) { rd.cancel(); return; } // spilleren reiste hjem
+      buf += dec.decode(value, { stream: true }); let i;
+      while ((i = buf.indexOf('\n\n')) >= 0) {
+        const linje = buf.slice(0, i); buf = buf.slice(i + 2);
+        if (!linje.startsWith('data: ')) continue; // puls
+        const j = JSON.parse(linje.slice(6));
+        if (j.feil) throw new Error(j.feil);
+        if (j.trinn) $('igjen').textContent = `${j.trinn} (tar vanligvis 2–3 minutter)`;
+        if (j.notat) notatet = j.notat;
+        if (j.bilde) bilder.push(j.bilde);
+        if (j.ferdig) slutt = j;
+      }
+    }
     if (st !== opphold) return;
-    if (!r.ok) throw new Error(d.feil || 'Fikk ikke laget bilde.');
+    if (!slutt || !notatet || !bilder.length) throw new Error('Forbindelsen ble brutt før bildene var ferdige.');
+    legg({ fra: 'foto', foto: notatet });
     let alleLagret = true;
-    for (const x of d.bilder) {
-      if (!x.url) { feil(`${MOTORNAVN[x.motor] || x.motor}: ${x.feil}`); continue; }
+    for (const [i, x] of bilder.entries()) {
       const { id, lagret } = await lagreBilde(x.url);
       if (st !== opphold) return;
       alleLagret &&= lagret;
-      const b = { fra: 'f', bilde: id, tekst: `${hvor} · ${MOTORNAVN[x.motor] || x.motor}` };
+      const b = { fra: 'foto', bilde: id, valgt: x.valgt, tekst: `${x.valgt ? `★ Fotografens valg. ${x.hvorfor ? x.hvorfor + ' ' : ''}` : ''}${x.forsok === 2 ? 'Nytt forsøk' : `Bilde ${i + 1}`} · ${MOTORNAVN[x.motor] || x.motor} · ${hvor}. ${kontrollTekst(x.kontroll)}` };
       st.bilder.push(b); legg(b);
     }
-    tegnBilder();
-    $('igjen').textContent = `${d.igjen} bilder igjen i dag${alleLagret ? '' : '. Nettleseren fikk ikke lagret alt, så last ned det du vil beholde.'}`;
+    st.fotoplaner = [...(st.fotoplaner || []), `${hvor}: ${notatet.plan.utsnitt}, ${notatet.plan.form}. ${notatet.plan.kort}`].slice(-8);
+    lagre(); tegnBilder();
+    $('igjen').textContent = `${slutt.igjen} bilder igjen i dag${alleLagret ? '' : '. Nettleseren fikk ikke lagret alt, så last ned det du vil beholde.'}`;
   } catch (e) { if (st !== opphold) return; feil(feiltekst(e)); $('igjen').textContent = ''; }
   settTravel(false);
 };

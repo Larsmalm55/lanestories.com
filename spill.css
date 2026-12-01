@@ -81,3 +81,9 @@ dialog::backdrop { background: #000a; }
   .smaavalg { grid-template-columns: repeat(2, 1fr); }
   h1 { font-size: 2.1rem; }
 }
+
+/* fotografens notat og valg */
+.m.foto { white-space: normal; max-width: 100%; text-align: left; font-style: normal; }
+.m.foto summary { cursor: pointer; font-weight: 600; margin: 8px 0 4px; }
+.m.foto p { margin: 4px 0; } .m.foto ul { margin: 4px 0 8px; padding-left: 20px; }
+.m.valgtBilde img { outline: 3px solid #d9a441; }
